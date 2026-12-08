@@ -1,0 +1,17 @@
+{
+  "name": "twinlatch-contracts",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "hardhat test nodejs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "hardhat": "^3.24.0",
+    "twinlatch": "file:../sdk",
+    "viem": "^2.58.10"
+  },
+  "private": "true"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "twinlatch",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "viem": "^2.48.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "abi": "node -e \"const a=require('../contracts/artifacts/contracts/TwinlatchVault.sol/TwinlatchVault.json');require('fs').writeFileSync('src/abi.mjs','// Generated from contracts/artifacts (TwinlatchVault). Do not edit by hand: run npm run abi in sdk/.\\nexport const vaultAbi = '+JSON.stringify(a.abi.filter(x=>x.type!=='constructor'))+';\\n')\"",
+    "test": "node --test test/*.test.mjs"
+  },
+  "description": "Two-factor withdrawal vault for Robinhood Chain: SDK and CLI. Moving funds needs your wallet AND a secret that never leaves your device.",
+  "bin": {
+    "twinlatch": "bin/twinlatch.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "robinhood-chain",
+    "vault",
+    "2fa",
+    "wallet-security",
+    "self-custody",
+    "arbitrum",
+    "viem"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

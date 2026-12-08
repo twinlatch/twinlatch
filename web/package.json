@@ -1,0 +1,20 @@
+{
+  "name": "twinlatch-web",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node build.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "private": "true",
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/stardos-stencil": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "twinlatch": "file:../sdk",
+    "viem": "^2.58.10"
+  }
+}

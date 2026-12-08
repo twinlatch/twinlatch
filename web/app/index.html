@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Twinlatch app · Open a two-key vault">
+<meta property="og:image" content="%SITE_URL%/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>Twinlatch · Your vault</title>
+<meta name="description" content="Open a Twinlatch vault on Robinhood Chain, deposit, and withdraw with your wallet plus your secret.">
+<meta name="theme-color" content="#efebe3">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css?v=20">
+<link rel="stylesheet" href="/css/app.css?v=13">
+</head>
+<body class="app">
+<div class="ribbon" role="status">
+  <div class="left">
+    <span class="dot" id="rb-dot"></span>
+    <span id="rb-chain">Robinhood Chain</span>
+    <span class="hide-s">block <span id="rb-block" class="mono">—</span></span>
+    <span>vault <span id="rb-vault">not deployed yet</span></span>
+  </div>
+  <a href="/" class="hide-s">← back to the site</a>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Twinlatch home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#efebe3" stroke="#15120f" stroke-width="3"/><circle class="mk-ink" cx="25" cy="25" r="11" fill="#15120f"/><path d="M23 31 H41 L45 53 H19 Z" fill="#15120f"/><circle class="mk-dot" cx="39" cy="25" r="11" fill="#a8102c"/></svg>
+    twinlatch
+  </a>
+  <div class="who" id="who"></div>
+  <button class="btn small red" id="connect"><span>Connect<span class="hide-xs"> wallet</span></span></button>
+</header>
+
+<main class="wrap app-main">
+  <div class="notice" id="notice" hidden></div>
+
+  <section class="acct" aria-labelledby="acct-h">
+    <div class="acct-head">
+      <p class="kicker">Your account</p>
+      <h1 id="acct-h"><span id="acct-state">Not connected</span><span class="r">.</span></h1>
+      <div class="keys" id="keys" aria-live="polite">
+        <span class="key" id="k-wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="9.5" r="3"/><path d="M10.6 12h2.8l1 6h-4.8z"/></svg><span><b>Wallet</b><small id="k-wallet-s">not connected</small></span></span>
+        <span class="op" aria-hidden="true">+</span>
+        <span class="key secret" id="k-secret"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="9.5" r="3"/><path d="M10.6 12h2.8l1 6h-4.8z"/></svg><span><b>Secret</b><small id="k-secret-s">record locked</small></span></span>
+        <span class="op" aria-hidden="true">=</span>
+        <span class="keys-out" id="k-out">nothing moves</span>
+      </div>
+      <button class="btn small ghost alert-me" type="button" id="alert-me" hidden>Alert me about my vault</button>
+    </div>
+    <dl class="meter acct-meter">
+      <div><dt>Status</dt><dd id="a-status">—</dd></div>
+      <div><dt>Value</dt><dd id="a-value">—</dd></div>
+      <div><dt>Nonce</dt><dd id="a-nonce">—</dd></div>
+      <div><dt>Pending plan</dt><dd id="a-pending">—</dd></div>
+    </dl>
+    <div class="alarm" id="alarm" hidden role="alert"></div>
+    <div class="parked" id="parked" hidden></div>
+    <ul class="bal" id="balances"></ul>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Actions"><span class="tab-ink" aria-hidden="true"></span>
+    <button role="tab" id="t-deposit" aria-controls="p-deposit" aria-selected="true">Deposit</button>
+    <button role="tab" id="t-withdraw" aria-controls="p-withdraw" aria-selected="false">Withdraw</button>
+    <button role="tab" id="t-check" aria-controls="p-check" aria-selected="false">Check a record</button>
+    <button role="tab" id="t-history" aria-controls="p-history" aria-selected="false">History</button>
+  </div>
+
+  <!-- DEPOSIT -->
+  <section class="panel" id="p-deposit" role="tabpanel" aria-labelledby="t-deposit">
+    <div class="grid2">
+      <form id="dep-form" class="form" novalidate>
+        <div class="field">
+          <label for="dep-asset">Asset</label>
+          <div class="picker">
+            <button type="button" class="pick-btn" id="dep-asset" aria-haspopup="listbox" aria-expanded="false"><img alt="" src="/assets/eth.svg" width="22" height="22"><span>ETH</span><span class="caret" aria-hidden="true">▾</span></button>
+            <div class="pick-pop" id="dep-pop" hidden>
+              <input id="dep-search" placeholder="Search ETH, NVDA, TSLA… or paste 0x token" autocomplete="off" aria-label="Search assets">
+              <ul id="dep-list" role="listbox" aria-label="Assets"></ul>
+            </div>
+          </div>
+          <p class="hint" id="dep-bal">Wallet balance —</p>
+        </div>
+        <div class="field">
+          <label for="dep-amt">Amount</label>
+          <div class="amt-row"><input id="dep-amt" inputmode="decimal" placeholder="0.0" autocomplete="off"><button type="button" class="chip" id="dep-max">Max</button></div>
+          <p class="hint" id="dep-usd">≈ —</p>
+        </div>
+        <div class="field first-only">
+          <label for="dep-pw">Record password <span class="hint-inline">(min 12 characters)</span></label>
+          <input id="dep-pw" type="password" autocomplete="new-password" minlength="12" placeholder="Encrypts the record file in your browser">
+          <div class="pw-meter" aria-hidden="true"><span id="pw-bar"></span></div>
+          <label for="dep-pw2" class="sub-label">Type it again</label>
+          <input id="dep-pw2" type="password" autocomplete="new-password" minlength="12">
+          <p class="hint">This password is never sent anywhere. Lose both the file and the password, lose the funds.</p>
+        </div>
+        <div class="steps-ui" id="dep-steps"></div>
+        <button class="btn red wide" id="dep-go" type="submit" disabled>Connect a wallet first</button>
+      </form>
+      <aside class="explain">
+        <h3 id="dep-title">Opening a vault</h3>
+        <ol class="mini" id="dep-explain">
+          <li>Your browser makes a random 32-byte secret.</li>
+          <li>You download the record file (secret encrypted with your password). <b>Keep a second copy away from this computer.</b></li>
+          <li>Only a hash of the secret goes on chain with your deposit.</li>
+        </ol>
+        <p class="hint">Topping up later needs no record: the vault checks your current commitment on chain.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- WITHDRAW -->
+  <section class="panel" id="p-withdraw" role="tabpanel" aria-labelledby="t-withdraw" hidden>
+    <div class="grid2">
+      <form id="wd-form" class="form" novalidate>
+        <div class="field">
+          <label for="wd-file">Record file</label>
+          <label class="drop" id="wd-drop"><input id="wd-file" type="file" accept="application/json,.json"><span id="wd-file-name">Drop your latest record here, or click to choose</span></label>
+        </div>
+        <div class="field" id="wd-pw-field" hidden>
+          <label for="wd-pw">Record password</label>
+          <input id="wd-pw" type="password" autocomplete="current-password">
+        </div>
+        <button type="button" class="btn ghost wide" id="wd-open" disabled>Unlock record</button>
+        <fieldset id="wd-plan" disabled>
+          <legend class="sr">Withdrawal plan</legend>
+          <div class="field">
+            <label for="wd-asset">Asset</label>
+            <select id="wd-asset"></select>
+          </div>
+          <div class="field">
+            <label for="wd-amt">Amount</label>
+            <div class="amt-row"><input id="wd-amt" inputmode="decimal" placeholder="0.0" autocomplete="off"><button type="button" class="chip" id="wd-max">All</button></div>
+            <p class="hint" id="wd-usd">≈ —</p>
+          </div>
+          <div class="field">
+            <label for="wd-to">Send to</label>
+            <input id="wd-to" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false">
+            <p class="hint"><button type="button" class="copy" id="wd-self">Use my address</button></p>
+          </div>
+          <div class="field">
+            <span class="label">After this move</span>
+            <div class="seg" role="radiogroup" aria-label="After this move">
+              <button type="button" role="radio" aria-checked="true" data-mode="keep">Keep the account</button>
+              <button type="button" role="radio" aria-checked="false" data-mode="rotate">Only change secret</button>
+            </div>
+            <p class="hint" id="wd-mode-hint">You get a new record for the next secret.</p>
+          </div>
+          <div class="field" id="wd-newpw-field">
+            <label for="wd-newpw">Password for the next record</label>
+            <input id="wd-newpw" type="password" autocomplete="new-password" placeholder="Empty = same as this record">
+            <label for="wd-newpw2" class="sub-label" id="wd-newpw2-label" hidden>Type the new password again</label>
+            <input id="wd-newpw2" type="password" autocomplete="new-password" hidden>
+          </div>
+        </fieldset>
+        <div class="steps-ui" id="wd-steps"></div>
+        <button class="btn red wide" id="wd-go" type="submit" disabled>Unlock a record first</button>
+      </form>
+      <aside class="explain">
+        <h3>Three transactions</h3>
+        <ol class="mini">
+          <li><b>Save the next record</b> before anything is sent. After this move the current secret stops working.</li>
+          <li><b>Seal</b> posts a hash of the plan. It reveals nothing, and it stops anyone holding your wallet from copying the announcement and getting in first.</li>
+          <li><b>Announce</b> a second later pins asset, amount, recipient and the next secret as one hash.</li>
+          <li><b>Execute</b> a moment later reveals the secret. It is simulated first. The contract accepts it for 23 h after the announcement (this app stops at 22 h 50 min, to be safe); after 24 h a new plan can replace it. Once it lands the secret is spent: if the recipient refuses the funds, they are parked for that address, and anyone can push them to it later.</li>
+        </ol>
+        <p class="hint">Closed the tab between steps? Load the <em>next</em> record: it remembers the plan and resumes at the execute step.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check" hidden>
+    <div class="grid2">
+      <form id="ck-form" class="form" novalidate>
+        <label class="drop"><input id="ck-file" type="file" accept="application/json,.json"><span id="ck-file-name">Drop any record file to check it against the chain (no password needed)</span></label>
+        <div id="ck-out" class="ck-out" aria-live="polite"></div>
+      </form>
+      <aside class="explain">
+        <h3>What is checked</h3>
+        <ol class="mini"><li>The file is a record for this vault and chain.</li><li>Its commitment equals the one on chain now (current), or it belongs to an older nonce (used, dead).</li><li>Nothing leaves your browser; the secret stays encrypted.</li></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="p-history" role="tabpanel" aria-labelledby="t-history" hidden>
+    <ul class="rows" id="hist"><li class="empty-note">Connect a wallet to see your history.</li></ul>
+  </section>
+</main>
+
+<dialog id="save-dlg" class="dlg" aria-labelledby="save-h">
+  <h2 id="save-h">Save this record first</h2>
+  <p id="save-p">Without it, this deposit cannot be withdrawn. Nobody can recover it for you.</p>
+  <p class="mono small" id="save-name"></p>
+  <div class="dlg-row"><button class="btn ghost" id="save-again" type="button">Download again</button></div>
+  <p class="dlg-step"><b>Prove it saved.</b> Pick the file you just downloaded. It is opened here with your password, so a typo is caught now, not when it is too late.</p>
+  <label class="drop small-drop" id="save-drop"><input id="save-file" type="file" accept="application/json,.json"><span id="save-check">Choose the saved file</span></label>
+  <label class="check"><input type="checkbox" id="save-ok2"> I will keep a second copy off this computer.</label>
+  <div class="dlg-row"><button class="btn ghost" id="save-cancel" type="button">Cancel</button><button class="btn red" id="save-go" type="button" disabled>Continue</button></div>
+</dialog>
+
+<dialog id="wallet-dlg" class="dlg" aria-labelledby="wallet-h">
+  <h2 id="wallet-h">Pick a wallet</h2>
+  <p>More than one wallet is installed. Use the one that holds the deposit account.</p>
+  <div id="wallet-list" class="wallet-list"></div>
+  <form method="dialog" class="dlg-row"><button class="btn ghost">Cancel</button></form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/dist/app.js?v=14"></script>
+</body>
+</html>

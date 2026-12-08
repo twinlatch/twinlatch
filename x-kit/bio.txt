@@ -1,0 +1,25 @@
+TWINLATCH - X PROFILE KIT
+
+Name      : Twinlatch
+Username  : @twinlatch   (cadangan: @twinlatchvault, @twinlatch_rh, @usetwinlatch)
+Website   : https://twinlatch.cloud
+Location  : Robinhood Chain
+
+BIO (pilih satu, maks 160 karakter):
+
+[1] (139 karakter)  <- rekomendasi
+Two-key vault on Robinhood Chain. Your wallet + a secret only you hold. A stolen wallet alone moves nothing. Open source · not audited yet.
+
+[2] (127 karakter)
+A stolen wallet alone moves nothing. Two-key vault on Robinhood Chain: wallet + a 32-byte secret that never leaves your device.
+
+[3] (111 karakter)
+Wallet drained? Not here. Withdrawals need your wallet AND your secret. Non-custodial vault on Robinhood Chain.
+
+FILE:
+  twinlatch-logo-400x400.png      -> foto profil (X memotongnya jadi lingkaran)
+  twinlatch-banner-1500x500.png   -> header/banner
+  twinlatch-logo.svg / twinlatch-banner.svg -> sumber vektor
+  preview-profil-x.png            -> pratinjau tampilan di profil X
+
+Catatan: pojok kiri bawah banner sengaja kosong karena tertutup foto profil.

@@ -1,0 +1,15 @@
+import { network } from "hardhat";
+import { parseEther } from "viem";
+import { newSecret, commitmentFromSecret, planMove } from "twinlatch";
+const { viem } = await network.connect();
+const pc = await viem.getPublicClient(); const [a, b] = await viem.getWalletClients(); const chainId = await pc.getChainId();
+const v = await viem.deployContract("TwinlatchVault");
+const g = async (h: any) => (await pc.getTransactionReceipt({ hash: await h })).gasUsed;
+const s = newSecret(); const c = (sec: string, n: number) => commitmentFromSecret({ secret: sec, depositor: a.account.address, nonce: n, vault: v.address, chainId });
+console.log("depositAndCommit", await g(v.write.depositAndCommit([c(s, 0)], { account: a.account, value: parseEther("1") })));
+console.log("deposit", await g(v.write.deposit([c(s, 0)], { account: a.account, value: 1n })));
+const p = planMove({ secret: s, depositor: a.account.address, nonce: 0, vault: v.address, chainId, recipient: b.account.address, amount: 5n });
+console.log("seal", await g(v.write.seal([p.announce.seal], { account: a.account })));
+console.log("announce", await g(v.write.announce([p.announce.link, p.announce.intent], { account: a.account })));
+const e = p.execute;
+console.log("execute", await g(v.write.execute([e.depositor, e.asset, e.secret, e.recipient, e.amount, e.next], { account: a.account })));

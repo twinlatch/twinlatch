@@ -1,0 +1,12 @@
+{
+  "name": "twinlatch",
+  "private": true,
+  "description": "Twinlatch: a two-factor withdrawal vault for Robinhood Chain (contract, SDK, engine, site).",
+  "type": "module",
+  "scripts": {
+    "local": "node scripts/local.mjs",
+    "test": "npm --prefix contracts test && npm --prefix engine test",
+    "local:stop": "node scripts/stop-local.mjs"
+  },
+  "license": "MIT"
+}

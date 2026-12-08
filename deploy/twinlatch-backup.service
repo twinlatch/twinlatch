@@ -1,0 +1,10 @@
+# /etc/systemd/system/twinlatch-backup.service (started daily by twinlatch-backup.timer)
+[Unit]
+Description=Twinlatch daily database backup
+
+[Service]
+Type=oneshot
+User=twinlatch
+ExecStart=/usr/bin/node /opt/twinlatch/engine/scripts/backup.mjs /var/lib/twinlatch/engine.db /var/lib/twinlatch/backups 14
+Nice=10
+MemoryMax=128M

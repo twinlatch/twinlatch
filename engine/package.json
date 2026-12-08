@@ -1,0 +1,19 @@
+{
+  "name": "twinlatch-engine",
+  "version": "0.1.0",
+  "private": "true",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "devnet": "node scripts/devnet.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "twinlatch": "file:../sdk",
+    "viem": "^2.48.0"
+  },
+  "license": "MIT"
+}

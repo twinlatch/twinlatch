@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinlatch · A stolen wallet alone moves nothing</title>
+<meta name="description" content="A non-custodial vault on Robinhood Chain. Moving funds out needs your wallet and a secret that never leaves your device. Open source, no admin keys.">
+<meta name="theme-color" content="#efebe3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Twinlatch">
+<meta property="og:title" content="Twinlatch · A stolen wallet alone moves nothing">
+<meta property="og:description" content="A non-custodial vault on Robinhood Chain. Moving funds out needs your wallet and a secret that never leaves your device.">
+<meta property="og:image" content="%SITE_URL%/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="%SITE_URL%/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%SITE_URL%/assets/og.png">
+<link rel="canonical" href="%SITE_URL%/">
+<link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/stardos-stencil-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=20">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<div class="ribbon" role="status">
+  <div class="left">
+    <span class="dot" id="rb-dot"></span>
+    <span id="rb-chain">Robinhood Chain</span>
+    <span class="hide-s">block <span id="rb-block" class="mono">—</span></span>
+    <span>vault <span id="rb-vault">not deployed yet</span></span>
+  </div>
+  <span class="hide-s">no admin keys · no fees · open source</span>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Twinlatch home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#efebe3" stroke="#15120f" stroke-width="3"/><circle class="mk-ink" cx="25" cy="25" r="11" fill="#15120f"/><path d="M23 31 H41 L45 53 H19 Z" fill="#15120f"/><circle class="mk-dot" cx="39" cy="25" r="11" fill="#a8102c"/></svg>
+    twinlatch
+  </a>
+  <nav class="main" id="nav" aria-label="Sections">
+    <a href="#heist">Heist test</a>
+    <a href="#how">How it works</a>
+    <a href="#compare">Compare</a>
+    <a href="#live">Live vault</a>
+    <a href="#check">Wallet check</a>
+    <a href="#cost">Cost</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <button class="btn ghost small menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="btn small open-app" href="/app/">Open vault <span class="arr" aria-hidden="true">→</span></a>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <div class="block" aria-hidden="true"></div>
+  <canvas class="orbit" id="orbit" aria-hidden="true"></canvas>
+  <img class="hand" src="/assets/art/hand.png?v=2" alt="" aria-hidden="true" width="508" height="295" decoding="async">
+  <div>
+    <p class="kicker">A vault for Robinhood Chain traders</p>
+    <h1 id="h1">twin<br>latch<span class="r">.</span></h1>
+    <p class="lede">Your wallet is one key. A secret that never leaves your device is the other. <em>A stolen wallet alone moves nothing.</em></p>
+    <div class="cta">
+      <a class="btn red" href="/app/">Open a vault <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="#heist">Try to rob one</a>
+    </div>
+  </div>
+  <aside>
+    <p class="margin-note">Drained-wallet stories start the same way: one leaked key, one signed transaction. Here a withdrawal also needs a 32-byte secret, and it is announced before it can happen.</p>
+    <dl class="meter" aria-live="polite">
+      <div><dt>Value locked</dt><dd id="m-tvl">—</dd></div>
+      <div><dt>Accounts</dt><dd id="m-acc">—</dd></div>
+      <div><dt>Moves done</dt><dd id="m-moves">—</dd></div>
+      <div><dt>ETH price</dt><dd id="m-eth">—</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<div class="tape" aria-hidden="true"><div class="track" id="tape"></div></div>
+
+<section class="s" id="heist" aria-labelledby="heist-h">
+  <div class="s-head reveal">
+    <span class="s-num">01</span>
+    <h2 id="heist-h">Rob the vault.</h2>
+    <p>Pick what the thief got hold of. The test runs the same hash checks the contract runs, in your browser, with a fresh secret every time.</p>
+  </div>
+  <div class="heist reveal">
+    <div class="pick">
+      <h3>The thief has…</h3>
+      <div class="opts" role="radiogroup" aria-label="What the thief stole">
+        <button class="opt" role="radio" aria-checked="true" data-case="wallet"><span class="box"></span><span><b>Your wallet key</b><small>Seed phrase phished, malicious approval, infected extension.</small></span></button>
+        <button class="opt" role="radio" aria-checked="false" data-case="secret"><span class="box"></span><span><b>Your secret only</b><small>Record file copied off your laptop, password cracked.</small></span></button>
+        <button class="opt" role="radio" aria-checked="false" data-case="replay"><span class="box"></span><span><b>An old secret</b><small>A secret you already used in a past withdrawal, now public on chain.</small></span></button>
+        <button class="opt" role="radio" aria-checked="false" data-case="both"><span class="box"></span><span><b>Both keys</b><small>Wallet and the current secret. Be honest: nothing saves you here.</small></span></button>
+      </div>
+      <button class="btn red" id="heist-run">Run the heist <span class="arr" aria-hidden="true">→</span></button>
+    </div>
+    <div class="run" aria-live="polite">
+      <p class="empty" id="heist-empty">Pick what the thief has. Each line is one check the vault contract makes.</p>
+      <ol class="log" id="heist-log"></ol>
+      <p class="verdict" id="heist-verdict" hidden></p>
+      <div class="stamp" id="heist-stamp" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how" aria-labelledby="how-h">
+  <div class="s-head reveal">
+    <span class="s-num">02</span>
+    <h2 id="how-h">Three moves.</h2>
+    <p>Deposit under a commitment. Announce a plan. Execute it a moment later. Click a step to see what goes on chain.</p>
+  </div>
+  <div class="how">
+    <canvas id="how-canvas" aria-label="Diagram of the three steps" role="img"></canvas>
+    <div class="steps" role="tablist" aria-label="Steps">
+      <button class="step" role="tab" aria-selected="true" data-step="0">
+        <span class="n">I</span>
+        <span><h3>Deposit &amp; commit</h3><p>Your browser makes a random secret and saves it to a record file (encrypted with your password). Only a hash of it goes on chain.</p>
+        <span class="detail">s  = random 32 bytes          (stays on your device)
+head = keccak applied 128× to keccak(TAG_L, s)
+C  = keccak(TAG_C, head, you, nonce, vault, chainId)
+depositAndCommit(C)  + ETH or a stock token</span></span>
+      </button>
+      <button class="step" role="tab" aria-selected="false" data-step="1">
+        <span class="n">II</span>
+        <span><h3>Announce the plan</h3><p>Pick asset, amount and any recipient. Reveal one fresh link of your secret's hash chain and pin the plan as a hash. A stolen wallet cannot even get this far, and an old link copied from the chain never works twice.</p>
+        <span class="detail">I  = keccak(TAG_I, s, asset, to, amount, C_next, nonce, you, vault, chain)
+announce(link, I)
+→ reverts WrongLink unless keccak(link) leads to C
+→ plan is locked for 24 h, nobody can swap it</span></span>
+      </button>
+      <button class="step" role="tab" aria-selected="false" data-step="2">
+        <span class="n">III</span>
+        <span><h3>Execute &amp; rotate</h3><p>Reveal the secret. It must match the commitment and the exact announced plan. The account always rolls to a fresh secret, even if the recipient refuses the funds (they are parked for it to claim).</p>
+        <span class="detail">execute(asset, s, to, amount, C_next)
+✓ secret matches C        ✓ plan matches I
+✓ announced in an earlier block
+nonce += 1 ; C = C_next ; transfer</span></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="compare" aria-labelledby="cmp-h">
+  <div class="s-head reveal">
+    <span class="s-num">03</span>
+    <h2 id="cmp-h">What it guards.</h2>
+    <p>Not a replacement for a hardware wallet. A place to park what you are not trading today.</p>
+  </div>
+  <div class="sim reveal" id="sim" aria-live="polite">
+    <div class="sim-card hot">
+      <span class="kicker">Hot wallet</span>
+      <b class="sim-v mono" id="sim-hot">$10,000</b>
+      <span class="sim-bar" aria-hidden="true"><i id="sim-hot-bar"></i></span>
+      <span class="sim-note" id="sim-hot-n">example balance</span>
+    </div>
+    <div class="sim-mid">
+      <span class="kicker">What happened</span>
+      <b id="sim-what">Seed phrase phished</b>
+      <span class="sim-hint">Pick a row below</span>
+    </div>
+    <div class="sim-card us">
+      <span class="kicker">Twinlatch vault</span>
+      <b class="sim-v mono" id="sim-us">$10,000</b>
+      <span class="sim-bar" aria-hidden="true"><i id="sim-us-bar"></i></span>
+      <span class="sim-note" id="sim-us-n">example balance</span>
+    </div>
+  </div>
+  <div class="compare-wrap reveal">
+    <table class="compare">
+      <thead><tr><th scope="col">If this happens</th><th scope="col">Funds in a hot wallet</th><th scope="col">Funds in a Twinlatch vault</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Seed phrase phished</th><td><span class="n">Gone</span> in one transaction.</td><td class="us"><span class="y">Safe.</span> No secret, no announcement, no withdrawal.</td></tr>
+        <tr><th scope="row">You sign a malicious approval</th><td><span class="n">Drained</span> through the allowance.</td><td class="us"><span class="y">Safe.</span> The vault never gives allowances; only you can execute.</td></tr>
+        <tr><th scope="row">Record file stolen</th><td>Not applicable.</td><td class="us"><span class="y">Safe</span> while your wallet is safe. Rotate the secret to kill the copy.</td></tr>
+        <tr><th scope="row">Both wallet and secret stolen</th><td><span class="n">Gone.</span></td><td class="us"><span class="n">Gone.</span> Two keys, not magic.</td></tr>
+        <tr><th scope="row">You lose the record file</th><td>Not applicable.</td><td class="us"><span class="n">Funds stuck.</span> Keep a backup. Nobody can recover it for you.</td></tr>
+        <tr><th scope="row">The site goes offline</th><td>Wallet still works.</td><td class="us"><span class="y">Still works.</span> Open contract, open CLI, any RPC.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="s" id="live" aria-labelledby="live-h">
+  <div class="s-head reveal">
+    <span class="s-num">04</span>
+    <h2 id="live-h">The vault, live.</h2>
+    <p>Read straight from the contract's events. To be alerted about your own address, use the wallet check below.</p>
+  </div>
+  <div class="live reveal">
+    <div class="chart">
+      <div class="panel-h" style="padding:0 0 10px;border:0"><span>Value locked · <span id="tvl-range">30 days</span></span><span id="tvl-basis"></span></div>
+      <div class="big mono" id="tvl-big">—</div>
+      <canvas id="tvl-chart" aria-label="Value locked over the last 30 days" role="img"></canvas>
+      <div id="asset-list" class="fine"></div>
+    </div>
+    <div class="feed">
+      <div class="panel-h"><span>Activity</span><span><span class="dot" id="feed-dot" style="display:inline-block"></span> live</span></div>
+      <ul class="rows" id="feed"><li class="empty-note">Loading…</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="check" aria-labelledby="check-h">
+  <div class="s-head reveal">
+    <span class="s-num">05</span>
+    <h2 id="check-h">Is your wallet already taken?</h2>
+    <p>Sweeper bots drain stolen keys by delegating the wallet's code to their own contract (EIP-7702). Paste any address: its code, balance and vault account are read straight from the chain.</p>
+  </div>
+  <form class="watch reveal" id="watch-form">
+    <label class="sr" for="watch-in">Address to check</label>
+    <input id="watch-in" placeholder="0x… your wallet address" autocomplete="off" spellcheck="false" inputmode="text">
+    <button class="btn" type="submit">Check wallet <span class="arr" aria-hidden="true">→</span></button>
+  </form>
+  <div class="check reveal" id="check-box">
+    <ol class="scan" id="scan" aria-live="polite"><li class="idle">Four checks run here: code, delegation, balance, vault account.</li></ol>
+    <div class="check-out" id="watch-out" aria-live="polite">
+      <div class="seal" id="seal" aria-hidden="true"></div>
+      <p class="check-say" id="check-say">Paste the address your wallet app shows (it starts with 0x). Nothing is signed, nothing is sent.</p>
+      <ul class="legend" id="check-legend">
+        <li><b class="ok">CLEAN</b> ordinary wallet, no delegation, no pending plan</li>
+        <li><b class="bad">DELEGATED</b> the wallet's code points to a contract: the usual mark of a sweeper</li>
+        <li><b class="bad">PLAN PENDING</b> a withdrawal was announced on this vault account</li>
+        <li><b class="mid">CONTRACT</b> not a personal wallet</li>
+      </ul>
+      <div class="check-actions">
+        <button class="btn small" type="button" id="alert-btn" hidden>Alert me about this address</button>
+        <a class="btn small ghost" id="check-explorer" hidden target="_blank" rel="noopener">Explorer ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="alerts reveal" id="alerts" hidden>
+    <span class="kicker">Alerts in this browser</span>
+    <ul id="alert-list"></ul>
+    <p class="fine">You get a notification when one of these addresses deposits, announces a plan or withdraws, while a Twinlatch tab is open. The list stays in this browser; nothing is sent anywhere.</p>
+  </div>
+</section>
+
+<section class="s" id="cost" aria-labelledby="cost-h">
+  <div class="s-head reveal">
+    <span class="s-num">06</span>
+    <h2 id="cost-h">What it costs.</h2>
+    <p>No protocol fee. Only gas, priced live from the chain.</p>
+  </div>
+  <div class="cost reveal">
+    <div class="in">
+      <div class="field"><label for="c-moves">Withdrawals per month <output id="c-moves-o">4</output></label><input id="c-moves" type="range" min="1" max="60" value="4"></div>
+      <div class="field"><label for="c-tops">Top-ups per month <output id="c-tops-o">4</output></label><input id="c-tops" type="range" min="0" max="60" value="4"></div>
+      <div class="field"><label for="c-x">Gas price spike <output id="c-x-o">1×</output></label><input id="c-x" type="range" min="1" max="50" value="1"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <span class="kicker">Per month, in gas</span>
+      <div class="total" id="c-total">—</div>
+      <table><tbody id="c-rows"></tbody></table>
+      <p class="fine" id="c-fine">Gas used per call was measured on a test node. Robinhood Chain also charges a small L1 data fee that is not included.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="faq" aria-labelledby="faq-h">
+  <div class="faq-grid">
+    <div class="faq-side">
+      <div class="s-head reveal" style="grid-template-columns:1fr;border:0;margin:0;padding:0">
+        <span class="s-num">07</span>
+        <h2 id="faq-h">Before you deposit.</h2>
+      </div>
+      <label class="faq-search"><span class="sr">Search the questions</span>
+        <input id="faq-q" type="search" placeholder="Search: secret, gas, tokens…" autocomplete="off">
+      </label>
+      <p class="fine" id="faq-count" aria-live="polite"></p>
+    </div>
+    <div class="faq">
+      <details><summary>Who holds my funds?</summary><p>The contract. It has no owner, no admin, no upgrade path and no fee switch. Only the depositor, with both keys, can move a balance.</p></details>
+      <details><summary>What is the record file?</summary><p>A small JSON file with your current secret, encrypted in your browser with your password (scrypt + AES-256-GCM, so each password guess costs 128 MB of memory). After every withdrawal you get a new one; the old secret is dead. Keep a copy somewhere other than the laptop you trade on.</p></details>
+      <details><summary>Why three transactions to withdraw?</summary><p>The seal goes first: a hash that hides your plan, so someone holding your wallet cannot copy your announcement and jump ahead of it. The announcement then pins the plan (asset, amount, recipient, next secret) before the secret is revealed. If someone watched your reveal they could not redirect it: the plan is already fixed and cannot be replaced for 24 hours. All three together cost a few cents of gas.</p></details>
+      <details><summary>Can I send to any address?</summary><p>Yes. Recipient and amount are chosen at withdrawal time, not at deposit time, and one secret covers every asset in the account.</p></details>
+      <details><summary>Which tokens?</summary><p>ETH and Robinhood stock tokens. Plain ERC-20s work too; fee-on-transfer tokens are credited with what actually arrives. Rebasing tokens are not supported.</p></details>
+      <details><summary>My wallet was drained and a bot sweeps its gas. Now what?</summary><p>Sign the announcement with the drained wallet (no gas needed) and send it, and the execute, from any other wallet. The plan you signed fixes the recipient, so whoever pays the gas cannot change where the funds go. The command-line tool does this today.</p></details>
+      <details><summary>Has it been audited?</summary><p>Not by an outside firm yet. The contract is short, open source and fully tested, including theft, replay, frozen-account, refused-transfer and gas-griefing cases. An internal review found and fixed those before launch. Start with amounts you can afford to lose.</p></details>
+      <details><summary>What if this website disappears?</summary><p>Your funds do not depend on it. The contract, the key math and a command-line tool are public, so you can withdraw with any RPC endpoint.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <div class="end-word" aria-hidden="true">twinlatch<span>.</span></div>
+  <div class="end-grid">
+    <div><h4>Contract</h4><p class="mono" id="f-vault" style="margin:0;word-break:break-all">Not deployed yet</p></div>
+    <div><h4>Use</h4><ul><li><a href="/app/">Open the vault</a></li><li><a href="#heist">Heist test</a></li><li><a href="#live">Live activity</a></li></ul></div>
+    <div><h4>Verify</h4><ul><li><a href="/api/stats">Raw stats (JSON)</a></li><li><a href="/api/config">Chain config (JSON)</a></li><li><span id="f-repo">Source: coming with launch</span></li></ul></div>
+    <div><h4>Network</h4><ul><li>Robinhood Chain · 4663</li><li><a href="https://robinhoodchain.blockscout.com" rel="noopener" target="_blank">Explorer</a></li></ul></div>
+  </div>
+  <p class="disclaimer">Experimental software, not externally audited. No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
+</footer>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/dist/landing.js?v=12"></script>
+</body>
+</html>

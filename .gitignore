@@ -1,0 +1,26 @@
+node_modules/
+# build output
+web/dist/
+contracts/artifacts/
+contracts/cache/
+contracts/types/
+# engine runtime data (SQLite, logs)
+engine/data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+# secrets: never commit keys or record files
+.env
+.env.*
+!.env.example
+twinlatch-*-n*-*.json
+twokey-*-n*-*.json
+# local tooling
+.playwright-mcp/
+web/logo-preview.html
+*.tgz
+.DS_Store
+screens/
+web/assets/brand/keytwice-*
+x-kit/hasil-profil-x-live.jpg
