@@ -11,12 +11,12 @@ npx twinlatch help
 ```
 
 ```bash
-export TWINLATCH_VAULT=0x...            # the vault contract
+# on Robinhood Chain mainnet the vault defaults to 0x00c5a1a1e25bf6381fa015dbb907dd62e692a202
 # keys and passwords: environment, or asked with hidden input
 twinlatch open --amount 0.5                         # first deposit, writes an encrypted record file
 twinlatch status 0xYourAddress
 twinlatch withdraw --record twinlatch-....json --to 0xRecipient --amount 0.2
-twinlatch resume --record <next-record>.json        # finish step 2 if step 1 went through
+twinlatch resume --record <next-record>.json        # finish a withdrawal that stopped halfway
 twinlatch rotate --record <record>.json             # new secret, nothing moves
 twinlatch check <record>.json
 ```
@@ -48,7 +48,7 @@ const secret = newSecret();
 const commitment = commitmentFromSecret({ secret, depositor, nonce: 0n, vault, chainId: 4663 });
 const record = await makeRecord({ secret, depositor, nonce: 0n, vault, chainId: 4663, password });
 
-// later: one move = announce(link, intent) then execute(...)
+// later: one move = seal(plan.announce.seal), then announce(link, intent) in a later block, then execute(...)
 const plan = planMove({ secret, depositor, nonce, vault, chainId, asset, recipient, amount, lastLink });
 ```
 

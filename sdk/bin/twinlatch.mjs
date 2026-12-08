@@ -33,7 +33,7 @@ Usage: twinlatch <command> [options]
 
 Options
   --rpc <url>     RPC endpoint      (env TWINLATCH_RPC, default https://rpc.mainnet.chain.robinhood.com)
-  --vault <addr>  vault contract    (env TWINLATCH_VAULT)
+  --vault <addr>  vault contract    (env TWINLATCH_VAULT, default: the mainnet vault on chain 4663)
   --out <dir>     where new record files go (default: current folder)
   --yes           do not ask for confirmation
 
@@ -82,12 +82,14 @@ const say = (...a) => console.log(...a);
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 // ------------------------------------------------------------------ chain
+const MAINNET_VAULT = "0x00c5a1a1e25bf6381fa015dbb907dd62e692a202"; // Twinlatch v2, Robinhood Chain (4663)
 async function setup(o) {
   const rpc = o.rpc || process.env.TWINLATCH_RPC || "https://rpc.mainnet.chain.robinhood.com";
-  const vaultArg = o.vault || process.env.TWINLATCH_VAULT;
-  if (!vaultArg || !isAddress(vaultArg)) throw new Error("no vault address: pass --vault or set TWINLATCH_VAULT");
   const probe = createPublicClient({ transport: http(rpc) });
   const id = await probe.getChainId();
+  // On Robinhood Chain mainnet the official vault is the default; elsewhere it must be given.
+  const vaultArg = o.vault || process.env.TWINLATCH_VAULT || (id === 4663 ? MAINNET_VAULT : undefined);
+  if (!vaultArg || !isAddress(vaultArg)) throw new Error("no vault address: pass --vault or set TWINLATCH_VAULT");
   const chain = defineChain({ id, name: id === 4663 ? "Robinhood Chain" : `chain ${id}`, nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [rpc] } } });
   const pc = createPublicClient({ chain, transport: http(rpc) });
   const vault = getAddress(vaultArg);
