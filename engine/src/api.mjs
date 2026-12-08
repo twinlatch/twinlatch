@@ -147,21 +147,22 @@ export function makeApi(ctx) {
   // Value locked over time, rebuilt from every deposit and withdrawal, valued at today's prices (stated in the response).
   // step = "day" (default, ?days=N) or "hour" (?hours=N) for young vaults.
   const seriesCache = new Map();
+  // Only a few ranges exist, so the cache holds at most 11 entries and no query string can flush it.
+  const HOUR_STEPS = [24, 48, 72, 168, 336], DAY_STEPS = [7, 14, 30, 90, 180, 365];
+  const snap = (n, steps, dflt) => { const x = Number(n); return Number.isFinite(x) && x > 0 ? steps.find((s) => s >= x) ?? steps[steps.length - 1] : dflt; };
+  const rangeOf = (u) => { const hourly = u.searchParams.get("step") === "hour"; return { hourly, count: hourly ? snap(u.searchParams.get("hours"), HOUR_STEPS, 48) : snap(u.searchParams.get("days"), DAY_STEPS, 30) }; };
   function series(u) {
     // key on the normalised range, so junk query strings cannot bypass or flush the cache
-    const hourly = u.searchParams.get("step") === "hour";
-    const count = hourly ? Math.min(24 * 14, Math.max(1, Number(u.searchParams.get("hours")) || 48)) : Math.min(365, Math.max(1, Number(u.searchParams.get("days")) || 30));
+    const { hourly, count } = rangeOf(u);
     const key = `${hourly ? "h" : "d"}${count}`, hit = seriesCache.get(key);
     if (hit && Date.now() - hit.t < 60_000) return hit.v;
     const v = seriesRaw(u);
-    if (seriesCache.size > 200) seriesCache.clear();
     seriesCache.set(key, { t: Date.now(), v });
     return v;
   }
   function seriesRaw(u) {
-    const hourly = u.searchParams.get("step") === "hour";
+    const { hourly, count } = rangeOf(u);
     const size = hourly ? 3600 : 86400;
-    const count = hourly ? Math.min(24 * 14, Math.max(1, Number(u.searchParams.get("hours")) || 48)) : Math.min(365, Math.max(1, Number(u.searchParams.get("days")) || 30));
     const rows = q("SELECT ts, kind, asset, amount FROM events WHERE kind IN ('Deposited', 'Executed') AND amount IS NOT NULL ORDER BY block, li").all();
     const end = Math.floor(Date.now() / 1000 / size);
     const start = end - count + 1;

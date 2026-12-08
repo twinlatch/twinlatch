@@ -12,7 +12,8 @@ export const config = {
   rpcUrl: env.RPC_URL || "https://rpc.mainnet.chain.robinhood.com",
   chainId: int(env.CHAIN_ID, 4663),
   // what browsers are told to add to their wallet: never a keyed/private RPC_URL
-  publicRpcUrl: env.PUBLIC_RPC_URL || (int(env.CHAIN_ID, 4663) === 4663 ? "https://rpc.mainnet.chain.robinhood.com" : (env.RPC_URL || "http://127.0.0.1:8545")),
+  // Shown to browsers: never derived from RPC_URL, which may carry a provider key.
+  publicRpcUrl: env.PUBLIC_RPC_URL || (int(env.CHAIN_ID, 4663) === 4663 ? "https://rpc.mainnet.chain.robinhood.com" : "http://127.0.0.1:8545"),
   confirmations: int(env.CONFIRMATIONS, 2),
   vault: addr(env.VAULT_ADDRESS),
   startBlock: int(env.START_BLOCK, 0),
