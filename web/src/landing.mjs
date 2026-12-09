@@ -1,5 +1,5 @@
 import { $, $$, api, usd, amt, ago, dur, utc, short, esc, reveals, setText, countTo, canvasCtx, copyButtons, reduced, toast, INK, RED, INK3 } from "./shared.mjs";
-import { vaultArt } from "./vaultart.mjs";
+import { vaultArt, guilloche } from "./vaultart.mjs";
 import { heist } from "./heist.mjs";
 import { compare } from "./compare.mjs";
 import * as alerts from "./alerts.mjs";
@@ -356,6 +356,7 @@ function cost(gas) {
 
 async function main() {
   menu(); reveals(); copyButtons(); fx(); texture();
+  guilloche($("#note-panel"), "No. TL-0001 · SERIES A");
   vaultArt($("#vault-art"));
   how(); compare(); faqSearch();
   try { cfg = await api("/api/config"); } catch {}

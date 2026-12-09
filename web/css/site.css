@@ -539,3 +539,37 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 200; pointer-even
   .meter.strip > div:nth-child(2) { border-right: 0; }
   .meter.strip > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
 }
+
+/* 2026-12-09 hero v4 "security print": oxblood note panel, gold guilloche, cream engraving */
+.note-panel { position: absolute; z-index: -2; top: 0; bottom: 0; right: 0; width: 49vw; overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 35%, #5c0c1d 0%, #3e0611 60%, #2a030b 100%); }
+.note-panel::before { content: ""; position: absolute; inset: 18px; border: 1px solid rgba(201,164,92,.55); outline: 1px solid rgba(201,164,92,.25); outline-offset: 5px; pointer-events: none; }
+.note-panel .guil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.note-panel .note-frame { position: absolute; inset: 0; pointer-events: none; }
+.note-panel .mt { position: absolute; font: 500 7.5px/1 var(--mono); letter-spacing: .16em; color: rgba(201,164,92,.7); white-space: nowrap; overflow: hidden; }
+.note-panel .mt-t { top: 30px; left: 34px; right: 34px; }
+.note-panel .mt-b { bottom: 30px; left: 34px; right: 34px; }
+.note-panel .mt-l, .note-panel .mt-r { display: none; top: 34px; width: calc(100svh); max-width: 900px; transform-origin: 0 0; }
+.note-panel .mt-l { left: 30px; transform: rotate(90deg) translateY(-100%); }
+.note-panel .mt-r { right: 30px; left: auto; transform-origin: 100% 0; transform: rotate(-90deg) translateY(-100%); }
+.note-panel .serial { position: absolute; right: 44px; top: 50px; font: 700 13px/1 var(--mono); letter-spacing: .14em; color: #c9a45c; }
+.note-panel .gl { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gl-draw 3.2s var(--ease) .2s forwards; }
+@keyframes gl-draw { to { stroke-dashoffset: 0; } }
+.hero .vault-art { width: clamp(520px, 48vw, 820px); right: calc(24.5vw - clamp(260px, 24vw, 410px)); filter: drop-shadow(0 30px 40px rgba(0,0,0,.35)); }
+.hero .vault-art .vault-cap { top: auto; bottom: -2%; right: 0; left: 0; justify-content: center; color: rgba(239,230,214,.75); }
+.hero .vault-art .vault-cap.on { color: #efe6d6; }
+.hero .vault-art .vault-cap.on .dot { background: #c9a45c; box-shadow: 0 0 0 4px rgba(201,164,92,.25); }
+.vault-svg .note { font: 700 13px var(--mono); letter-spacing: .22em; fill: rgba(239,230,214,.7); transition: fill .25s; }
+.vault-svg.a .n-a, .vault-svg.b .n-b { fill: #c9a45c; }
+.vault-svg .dial-n { fill: #15120f; }
+.hero-copy h1 .r { color: var(--red); }
+@media (max-width: 1100px) { .note-panel { width: 46vw; } }
+@media (max-width: 760px) {
+  .note-panel { top: auto; height: calc(108vw + 110px); width: 100%; bottom: 0; }
+  .hero { padding-bottom: 28px; }
+  .hero .vault-art { right: auto; filter: drop-shadow(0 20px 24px rgba(0,0,0,.35)); }
+  .hero .vault-art .vault-cap { position: static; font-size: 12px; width: 100vw; margin: 0 0 34px 4vw; padding: 0 16px; box-sizing: border-box; flex-wrap: wrap; text-align: center; }
+  .note-panel .serial { top: 46px; right: 30px; font-size: 11px; }
+  .note-panel .mt-l, .note-panel .mt-r { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .note-panel .gl { animation: none; stroke-dashoffset: 0; } }
