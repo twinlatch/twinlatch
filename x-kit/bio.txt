@@ -8,7 +8,7 @@ Location  : Robinhood Chain
 BIO (pilih satu, maks 160 karakter):
 
 [1] (139 karakter)  <- rekomendasi
-Two-key vault on Robinhood Chain. Your wallet + a secret only you hold. A stolen wallet alone moves nothing. Open source · not audited yet.
+Two-key vault on Robinhood Chain. Your wallet + a secret only you hold. A stolen wallet alone moves nothing. Open source · verified on Sourcify.
 
 [2] (127 karakter)
 A stolen wallet alone moves nothing. Two-key vault on Robinhood Chain: wallet + a 32-byte secret that never leaves your device.
