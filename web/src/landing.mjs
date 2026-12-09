@@ -1,5 +1,5 @@
 import { $, $$, api, usd, amt, ago, dur, utc, short, esc, reveals, setText, countTo, canvasCtx, copyButtons, reduced, toast, INK, RED, INK3 } from "./shared.mjs";
-import { orbit } from "./orbit.mjs";
+import { vaultArt } from "./vaultart.mjs";
 import { heist } from "./heist.mjs";
 import { compare } from "./compare.mjs";
 import * as alerts from "./alerts.mjs";
@@ -9,17 +9,6 @@ import { texture } from "./texture.mjs";
 const int = (v) => Math.round(v).toLocaleString("en-US");
 
 // the engraved hand leans a few pixels toward the pointer
-function handFollow() {
-  const hero = $(".hero"), hand = $(".hero .hand");
-  if (!hero || !hand || reduced() || !matchMedia("(pointer: fine)").matches) return;
-  hero.addEventListener("pointermove", (e) => {
-    const r = hero.getBoundingClientRect();
-    hand.style.setProperty("--px", `${((e.clientX - r.left) / r.width - 0.5) * 18}px`);
-    hand.style.setProperty("--py", `${((e.clientY - r.top) / r.height - 0.5) * 12}px`);
-  });
-  hero.addEventListener("pointerleave", () => { hand.style.setProperty("--px", "0px"); hand.style.setProperty("--py", "0px"); });
-}
-
 // FAQ: type to filter, matches highlighted (text nodes only), a single match opens itself
 function faqSearch() {
   const q = $("#faq-q"), items = $$(".faq details"), count = $("#faq-count");
@@ -367,8 +356,8 @@ function cost(gas) {
 
 async function main() {
   menu(); reveals(); copyButtons(); fx(); texture();
-  orbit($("#orbit"));
-  how(); compare(); faqSearch(); handFollow();
+  vaultArt($("#vault-art"));
+  how(); compare(); faqSearch();
   try { cfg = await api("/api/config"); } catch {}
   heist(cfg.vault);
   if (cfg.chainId && cfg.chainId !== 4663) $("#rb-chain").textContent = `Local test chain ${cfg.chainId} · not mainnet`;
