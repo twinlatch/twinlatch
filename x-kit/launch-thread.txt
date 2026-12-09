@@ -1,0 +1,42 @@
+TWINLATCH LAUNCH THREAD (draft, 5 posts). Attach launch-demo.gif to post 1.
+
+1/
+A stolen wallet alone moves nothing.
+
+Twinlatch is live on Robinhood Chain: a vault where withdrawing needs two keys, your wallet AND a secret only you hold.
+
+Drainer gets your seed phrase? Your vault still says no.
+
+twinlatch.cloud
+
+2/
+How it works:
+
+• Deposit ETH or Robinhood stock tokens
+• Your browser makes a secret and saves it as an encrypted record file
+• Withdraw in 3 steps: seal → announce → execute. The plan is pinned before the secret is revealed
+
+No server holds your secret. No admin key.
+
+3/
+Built for the attacks that actually happen:
+
+• Sweeper bots draining a leaked key
+• EIP-7702 delegation tricks
+• Address-poisoning look-alikes (the app warns before you send)
+
+Free wallet check on the site: see if an address is delegated or has a plan pending.
+
+4/
+Open and checkable:
+
+• Contract verified (exact match) on Sourcify
+• CLI on npm: npx twinlatch (works with a hardware wallet via --print)
+• Paper backup of your record as a QR code
+• RSS alerts for any address
+
+5/
+Honest part: this is a beta. The contract has not had an external audit yet, so keep amounts small (the app asks you to confirm above 0.05 ETH).
+
+Try the heist simulator first, then open a vault:
+twinlatch.cloud

@@ -353,7 +353,16 @@ function depButton() {
   $("#dep-amt").setAttribute("aria-invalid", String(!!$("#dep-amt").value && !v));
   const pw = $("#dep-pw").value;
   $("#pw-bar").style.width = `${pwScore(pw) * 20}%`; $("#pw-bar").style.background = pwScore(pw) >= 3 ? "var(--ok)" : "var(--red)";
+  // beta soft limit: above ~0.05 ETH (or its dollar value for tokens) the user must tick a warning first
+  const eth = (a && BigInt(a.address) === 0n ? a.priceUsd : null) ?? S.assets?.find?.((x) => BigInt(x.address) === 0n)?.priceUsd;
+  const limUsd = eth ? 0.05 * eth : 75;
+  const valUsd = v && a.priceUsd != null ? Number(formatUnits(v, a.decimals)) * a.priceUsd : null;
+  const big = !!v && (a.address === NATIVE ? v > parseUnits("0.05", 18) : valUsd != null && valUsd > limUsd);
+  $("#dep-big").hidden = !big;
+  $("#dep-big-usd").textContent = usd(limUsd);
+  if (!big) $("#dep-big-ok").checked = false;
   if (!v) { b.disabled = true; b.textContent = "Enter an amount"; return; }
+  if (big && !$("#dep-big-ok").checked) { b.disabled = true; b.textContent = "Above the beta limit: tick the box"; return; }
   if (S.depBal != null && v > S.depBal) { b.disabled = true; b.textContent = `Not enough ${a.symbol}`; return; }
   if (first && passwordProblem(pw)) { b.disabled = true; b.textContent = `Record password: ${passwordProblem(pw)}`; return; }
   if (first && $("#dep-pw2").value !== pw) { b.disabled = true; b.textContent = "Passwords do not match"; return; }
@@ -740,6 +749,7 @@ async function main() {
   document.addEventListener("click", (e) => { if (!e.target.closest(".picker")) togglePop(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#dep-pop").hidden) { togglePop(false); $("#dep-asset").focus(); } });
   ["#dep-amt", "#dep-pw", "#dep-pw2"].forEach((s) => $(s).addEventListener("input", depButton));
+  $("#dep-big-ok").addEventListener("change", depButton);
   $("#dep-max").addEventListener("click", () => {
     if (S.depBal == null) return;
     let v = S.depBal;

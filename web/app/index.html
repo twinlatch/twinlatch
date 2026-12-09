@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#efebe3">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/site.css?v=23">
-<link rel="stylesheet" href="/css/app.css?v=14">
+<link rel="stylesheet" href="/css/site.css?v=24">
+<link rel="stylesheet" href="/css/app.css?v=15">
 </head>
 <body class="app">
 <div class="ribbon" role="status">
@@ -28,7 +28,7 @@
 <header class="top">
   <a class="brand" href="/" aria-label="Twinlatch home">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#efebe3" stroke="#15120f" stroke-width="3"/><circle class="mk-ink" cx="25" cy="25" r="11" fill="#15120f"/><path d="M23 31 H41 L45 53 H19 Z" fill="#15120f"/><circle class="mk-dot" cx="39" cy="25" r="11" fill="#a8102c"/></svg>
-    twinlatch
+    twinlatch<span class="beta" title="Beta: the contract has not had an external audit yet. Use small amounts.">beta</span>
   </a>
   <div class="who" id="who"></div>
   <button class="btn small red" id="connect"><span>Connect<span class="hide-xs"> wallet</span></span></button>
@@ -97,6 +97,10 @@
           <p class="hint">This password is never sent anywhere. Lose both the file and the password, lose the funds.</p>
         </div>
         <p class="hint addr-check bad" id="dep-own" hidden>This vault's current commitment was not made in this browser. Before adding funds, load your latest record under <b>Check a record</b> to confirm the vault is yours. A thief who had this wallet's key could have opened it first.</p>
+        <div class="big-warn" id="dep-big" hidden>
+          <p><b>Beta: keep it small.</b> The contract is open source and verified, but it has not had an external audit yet. We suggest no more than <b>0.05 ETH</b> (about <span id="dep-big-usd">$75</span>) for now.</p>
+          <label class="tick"><input type="checkbox" id="dep-big-ok"> I understand and want to deposit this amount anyway.</label>
+        </div>
         <div class="steps-ui" id="dep-steps"></div>
         <button class="btn red wide" id="dep-go" type="submit" disabled>Connect a wallet first</button>
       </form>
@@ -224,6 +228,6 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/app.js?v=17"></script>
+<script type="module" src="/dist/app.js?v=18"></script>
 </body>
 </html>

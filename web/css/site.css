@@ -448,3 +448,5 @@ footer.end { margin-top: var(--gap); border-top: 1px solid var(--ink); position:
 a.tx, .feed a[href*="/tx/"] { display: inline-block; padding: 6px 4px; margin: -6px -4px; }
 label.tick { text-transform: none; letter-spacing: normal; font-family: inherit; font-size: 13px; color: inherit; }
 .recent::before { content: "Sent before:"; align-self: center; font-size: 12px; opacity: .7; margin-right: 2px; }
+.brand .beta { align-self: flex-start; margin-left: 2px; padding: 2px 5px 1px; border: 1.5px solid var(--red); color: var(--red); font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; border-radius: 3px; transform: rotate(-4deg); transition: background .2s, color .2s; }
+.brand:hover .beta { background: var(--red); color: var(--red-ink); }
