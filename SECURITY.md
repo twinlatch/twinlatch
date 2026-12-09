@@ -26,10 +26,6 @@ Out of scope: attacks that need the depositor's wallet key AND their record file
 - The secret is only as safe as the record file and its password.
 - Robinhood stock tokens are held as raw tokens; wallets may display them times a dividend multiplier.
 
-## Rewards
-
-Bug bounty: **[AMOUNT / TIERS TO BE DECIDED BY THE MAINTAINER]**. Until a reward pool is announced here, valid reports are credited publicly (with your permission) in the release notes.
-
 ## Response
 
 We aim to acknowledge a report within 72 hours and to keep you posted until it is fixed. Please give us reasonable time to fix before any public disclosure.
