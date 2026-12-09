@@ -107,7 +107,6 @@ header.top .menu-btn { display: none; margin-left: auto; }
 .hero .lede { max-width: 34ch; margin: 28px 0 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; color: var(--ink-2); }
 .hero .lede em { color: var(--ink); }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hero aside { align-self: end; justify-self: end; width: min(100%, 470px); position: relative; display: grid; gap: 14px; }
 .hero aside .margin-note { background: var(--paper); }
 .margin-note { font: italic 400 15px/1.45 var(--body); color: var(--ink-2); border-left: 1px solid var(--red); padding: 2px 0 2px 14px; margin-bottom: 18px; }
 .meter { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); background: var(--paper); }
@@ -515,8 +514,28 @@ main + footer.end, footer.end { margin-top: 0; }
 .vault-cap.on { color: var(--ink); }
 .vault-cap.on .dot { background: var(--red); }
 @media (max-width: 1100px) { .vault-svg .fig { display: none; } }
-@media (max-width: 760px) {
-  .hero aside { justify-self: stretch; width: 100%; }
-  .vault-art { max-width: 340px; margin: 8px auto 0; }
-}
 @media (prefers-reduced-motion: reduce) { .vault-svg .bolt, .vault-svg .wheel { transition: none; } }
+
+/* 2026-12-09 hero v3: the vault fills the right half and bleeds off the edge; meter moves to a strip */
+.hero { grid-template-columns: minmax(0, 1fr); min-height: min(100svh - 100px, 860px); align-items: center; }
+.hero-copy { position: relative; z-index: 1; max-width: min(640px, 50%); }
+.hero .vault-art { position: absolute; z-index: -1; width: clamp(540px, 53vw, 880px); right: -3vw; top: 50%; transform: translateY(-50%); max-width: none; margin: 0; }
+.hero .vault-art .vault-cap { position: absolute; right: 11%; top: 2.4%; margin: 0; justify-content: flex-end; }
+.hero-strip { border-bottom: 1px solid var(--ink); }
+.meter.strip { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 0; background: transparent; }
+.meter.strip > div { border-bottom: 0; border-right: 1px solid var(--line); padding: 16px var(--pad); }
+.meter.strip > div:last-child { border-right: 0; }
+.vault-svg .plate { mix-blend-mode: multiply; }
+/* paper grain over everything (static) */
+body::after { content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: .3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .07 0 0 0 0 .05 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (max-width: 1100px) { .hero-copy { max-width: 58%; } }
+@media (max-width: 760px) {
+  .hero { min-height: 0; }
+  .hero-copy { max-width: none; }
+  .hero .vault-art { position: relative; order: 2; width: 108vw; right: auto; top: auto; transform: none; margin: 8px -4vw 0; z-index: 0; }
+  .hero .vault-art .vault-cap { position: static; justify-content: center; margin-top: 2px; }
+  .meter.strip { grid-template-columns: 1fr 1fr; }
+  .meter.strip > div:nth-child(2) { border-right: 0; }
+  .meter.strip > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}

@@ -19,7 +19,7 @@
 <link rel="canonical" href="%SITE_URL%/">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/stardos-stencil-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=34">
+<link rel="stylesheet" href="/css/site.css?v=36">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -58,7 +58,8 @@
 
 <main>
 <section class="hero" aria-labelledby="h1">
-  <div>
+  <div class="vault-art" id="vault-art"></div>
+  <div class="hero-copy">
     <p class="kicker">A vault for Robinhood Chain traders</p>
     <h1 id="h1">twin<br>latch<span class="r">.</span></h1>
     <p class="lede">Your wallet is one key. A secret that never leaves your device is the other. <em>A stolen wallet alone moves nothing.</em></p>
@@ -68,16 +69,15 @@
     </div>
     <p class="proof" id="proof" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="proof-t">Reading the chain…</span></p>
   </div>
-  <aside>
-    <div class="vault-art" id="vault-art"></div>
-    <dl class="meter" aria-live="polite">
+</section>
+<div class="hero-strip">
+    <dl class="meter strip" aria-live="polite">
       <div><dt>Value locked</dt><dd id="m-tvl">—</dd></div>
       <div><dt>Accounts</dt><dd id="m-acc">—</dd></div>
       <div><dt>Moves done</dt><dd id="m-moves">—</dd></div>
       <div><dt>ETH price</dt><dd id="m-eth">—</dd></div>
     </dl>
-  </aside>
-</section>
+</div>
 
 <div class="tape" aria-hidden="true"><div class="track" id="tape"></div></div>
 
@@ -298,6 +298,6 @@ nonce += 1 ; C = C_next ; transfer</span></span>
   <p class="disclaimer">No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
 </footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/landing.js?v=19"></script>
+<script type="module" src="/dist/landing.js?v=21"></script>
 </body>
 </html>

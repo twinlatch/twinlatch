@@ -61,9 +61,20 @@ function label(g, x, y, tx, text, anchor, cls = "") {
 export function vaultArt(host) {
   if (!host) return;
   const svg = el("svg", { viewBox: "0 0 640 640", class: "vault-svg", "aria-hidden": "true", focusable: "false" });
+  const defs = el("defs", {}, svg);
+  const f = el("filter", { id: "tl-ink", x: "-5%", y: "-5%", width: "110%", height: "110%" }, defs);
+  el("feTurbulence", { type: "fractalNoise", baseFrequency: "0.85", numOctaves: "2", seed: "7", result: "n" }, f);
+  el("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: "2.2", xChannelSelector: "R", yChannelSelector: "G" }, f);
+  // red plate, out of register: a halftone disc and the frame ring, offset down-left
+  const plate = el("g", { class: "plate" }, svg);
+  const pat = el("pattern", { id: "tl-dots", width: "9", height: "9", patternUnits: "userSpaceOnUse", patternTransform: "rotate(18)" }, defs);
+  el("circle", { cx: "4.5", cy: "4.5", r: "2.6", fill: RED }, pat);
+  el("circle", { cx: C - 70, cy: C + 40, r: 250, fill: "url(#tl-dots)", opacity: ".55" }, plate);
+  el("circle", { cx: C - 5, cy: C + 4, r: 246, fill: "none", stroke: RED, "stroke-width": 3, opacity: ".6" }, plate);
+  const ink = el("g", { filter: "url(#tl-ink)" }, svg);
 
   // patent sheet: frame, corner rivets, fig. number
-  const sheet = el("g", { class: "sheet" }, svg);
+  const sheet = el("g", { class: "sheet" }, ink);
   el("rect", { x: 70, y: 70, width: 500, height: 500, fill: "none", stroke: INK, "stroke-width": 2 }, sheet);
   el("rect", { x: 82, y: 82, width: 476, height: 476, fill: "none", stroke: INK, "stroke-width": 1 }, sheet);
   for (const [x, y] of [[96, 96], [544, 96], [96, 544], [544, 544]]) {
@@ -77,7 +88,7 @@ export function vaultArt(host) {
   }
 
   // frame ring around the door, hatched
-  const ring = el("g", { class: "ring" }, svg);
+  const ring = el("g", { class: "ring" }, ink);
   el("circle", { cx: C, cy: C, r: 246, fill: "none", stroke: INK, "stroke-width": 2 }, ring);
   el("circle", { cx: C, cy: C, r: 232, fill: "none", stroke: INK, "stroke-width": 1 }, ring);
   let hatch = "";
@@ -88,7 +99,7 @@ export function vaultArt(host) {
   el("path", { d: hatch, stroke: INK, "stroke-width": .8, opacity: ".7" }, ring);
 
   // the door (everything below rattles together)
-  const door = el("g", { class: "door" }, svg);
+  const door = el("g", { class: "door" }, ink);
 
   // locking bolts, 8 around the edge; they slide into the frame when locked
   const bolts = el("g", { class: "bolts" }, door);
@@ -150,7 +161,6 @@ export function vaultArt(host) {
   label(notes, C - 64, C + 200, 70, "A. wallet key", "start", "n-a");
   label(notes, C + 64, C + 200, 570, "B. secret, on your device", "end", "n-b");
   const fig = el("text", { x: 70, y: 52, class: "fig" }, notes); fig.textContent = "Fig. 1 — Twinlatch vault, front";
-  const pat = el("text", { x: 570, y: 52, "text-anchor": "end", class: "fig" }, notes); pat.textContent = "two keys · one door";
 
   host.append(svg);
   const cap = document.createElement("p");
