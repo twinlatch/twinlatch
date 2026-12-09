@@ -4,6 +4,7 @@ import { heist } from "./heist.mjs";
 import { compare } from "./compare.mjs";
 import * as alerts from "./alerts.mjs";
 import { fx } from "./fx.mjs";
+import { texture } from "./texture.mjs";
 
 const int = (v) => Math.round(v).toLocaleString("en-US");
 
@@ -232,6 +233,17 @@ function row(e, fresh) {
     <span class="amt">${what === "Secret rotated" ? `<span class="meta">no funds moved</span>` : e.units != null ? esc(amt(e.units, e.symbol || "")) : e.kind === "Announced" ? `<span class="meta">${e.pending ? esc(dur(e.replaceableAt - Date.now() / 1000)) + " left" : "done"}</span>` : ""}</span>`;
   return li;
 }
+// last real on-chain move, right under the call to action
+function proof(e, deployed) {
+  const t = $("#proof-t"), box = $("#proof");
+  if (!t) return;
+  if (!e) { t.textContent = deployed ? "Live on Robinhood Chain · no moves on this vault yet" : "Vault not deployed yet"; box.classList.add("idle"); return; }
+  const k = KIND[e.kind]; if (!k) return;
+  const what = e.kind === "Executed" && e.amount === "0" ? "Secret rotated" : k[2];
+  const val = what !== "Secret rotated" && e.units != null ? ` · ${amt(e.units, e.symbol || "")}` : "";
+  t.innerHTML = `Last on-chain move: <b>${esc(what)}</b>${esc(val)} · ${esc(ago(e.ts))}${e.explorerTx ? ` · <a href="${esc(e.explorerTx)}" target="_blank" rel="noopener">tx ↗</a>` : ""}`;
+  box.classList.remove("idle"); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+}
 async function feed(deployed) {
   const ul = $("#feed");
   try {
@@ -239,6 +251,7 @@ async function feed(deployed) {
     ul.innerHTML = "";
     if (!items.length) ul.innerHTML = `<li class="empty-note">${deployed ? "No activity yet." : "Activity shows here once the vault is deployed."}</li>`;
     items.forEach((e) => ul.append(row(e)));
+    proof(items[0], deployed);
   } catch { ul.innerHTML = `<li class="empty-note">Could not load activity.</li>`; }
   if (!deployed || !("EventSource" in window)) { $("#feed-dot").classList.add("off"); return; }
   const es = new EventSource("/api/stream");
@@ -247,6 +260,7 @@ async function feed(deployed) {
     if (!KIND[e.kind]) return;
     ul.querySelector(".empty-note")?.remove();
     ul.prepend(row(e, true));
+    proof(e, true);
     alerts.onEvent(e);
     while (ul.children.length > 40) ul.lastChild.remove();
     stats();
@@ -352,7 +366,7 @@ function cost(gas) {
 }
 
 async function main() {
-  menu(); reveals(); copyButtons(); fx();
+  menu(); reveals(); copyButtons(); fx(); texture();
   orbit($("#orbit"));
   how(); compare(); faqSearch(); handFollow();
   try { cfg = await api("/api/config"); } catch {}

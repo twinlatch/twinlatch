@@ -450,3 +450,33 @@ label.tick { text-transform: none; letter-spacing: normal; font-family: inherit;
 .recent::before { content: "Sent before:"; align-self: center; font-size: 12px; opacity: .7; margin-right: 2px; }
 .brand .beta { align-self: flex-start; margin-left: 2px; padding: 2px 5px 1px; border: 1.5px solid var(--red); color: var(--red); font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; border-radius: 3px; transform: rotate(-4deg); transition: background .2s, color .2s; }
 .brand:hover .beta { background: var(--red); color: var(--red-ink); }
+
+/* cursor-reactive print texture (texture.mjs) */
+.hero canvas.ink-field { position: absolute; inset: 0; z-index: -3; pointer-events: none; }
+.hero .proof { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; max-width: 44ch; font: 400 13px/1.45 var(--mono); color: var(--ink-2); }
+.hero .proof b { color: var(--ink); font-weight: 700; }
+.hero .proof a { color: var(--red); }
+.hero .proof.idle .dot { background: var(--ink-3); animation: none; }
+.hero .proof.flash { animation: proofIn .6s var(--ease); }
+@keyframes proofIn { from { background: color-mix(in srgb, var(--red) 18%, transparent); } to { background: transparent; } }
+.tex section.s, .tex footer.end { position: relative; isolation: isolate; }
+.tex section.s::before, .tex footer.end::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  background-image: radial-gradient(var(--ink) 1.4px, transparent 1.9px), radial-gradient(var(--red) 1.4px, transparent 1.5px);
+  background-size: 12px 12px, 12px 12px; background-position: 0 0, 6px 6px;
+  -webkit-mask-image: radial-gradient(280px circle at var(--cx, -999px) var(--cy, -999px), #000 0, rgba(0,0,0,.35) 45%, transparent 75%);
+  mask-image: radial-gradient(280px circle at var(--cx, -999px) var(--cy, -999px), #000 0, rgba(0,0,0,.35) 45%, transparent 75%);
+  transition: opacity .35s var(--ease); }
+.tex section.s.inked::before, .tex footer.end.inked::before { opacity: .38; }
+.tex footer.end::before { background-image: radial-gradient(var(--paper) 1.1px, transparent 1.5px), radial-gradient(var(--red-2) 1.1px, transparent 1.5px); }
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s var(--ease); position: relative; }
+.tilt.tilting { transition: transform .08s linear; }
+.tilt::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease);
+  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,.38), transparent 60%); mix-blend-mode: soft-light; }
+.tilt.tilting::after { opacity: 1; }
+.faq details.tilt { transform-style: flat; }
+.cursor-ring { position: fixed; left: -17px; top: -17px; width: 34px; height: 34px; border: 1.5px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 90;
+  opacity: 0; transition: opacity .2s, width .2s var(--ease), height .2s var(--ease), left .2s var(--ease), top .2s var(--ease), background .2s, border-color .2s; mix-blend-mode: multiply; }
+.cursor-ring.on { opacity: .7; }
+.cursor-ring.hot { width: 14px; height: 14px; left: -7px; top: -7px; background: var(--red); border-color: var(--red); opacity: .9; }
+.cursor-ring.press { width: 52px; height: 52px; left: -26px; top: -26px; opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } .cursor-ring, .hero canvas.ink-field { display: none; } }
