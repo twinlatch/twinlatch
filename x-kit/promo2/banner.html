@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:J;font-weight:300;src:url(jost-latin-300-normal.woff2)}
+@font-face{font-family:J;font-weight:400;src:url(jost-latin-400-normal.woff2)}
+@font-face{font-family:J;font-weight:500;src:url(jost-latin-500-normal.woff2)}
+@font-face{font-family:M;src:url(jetbrains-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#050507;color:#f3f1ee;font-family:J}
+.bn{position:relative;width:1500px;height:500px;overflow:hidden}
+.bn canvas{position:absolute;inset:0;width:100%;height:100%}
+.bn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(5,5,7,.55) 62%,rgba(5,5,7,.85));pointer-events:none}
+.tag{position:absolute;right:72px;top:62px;z-index:2;text-align:right;font:400 76px/.92 J;letter-spacing:-.04em}
+.tag .g{background:linear-gradient(120deg,#ffb35c,#ff6a2b 30%,#ff4f8b 55%,#4f72ff 85%,#9fdcff);-webkit-background-clip:text;color:transparent}
+.sub{position:absolute;right:74px;top:318px;z-index:2;font:400 19px/1.5 M;color:#bdbac6;text-align:right}
+.dom{position:absolute;right:72px;bottom:44px;z-index:2;font:500 30px J;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.dom i{width:9px;height:9px;border-radius:50%;background:#5fd39a;box-shadow:0 0 12px #5fd39a}
+.lk{position:absolute;left:300px;top:70px;width:300px;height:300px;z-index:2;filter:drop-shadow(0 0 30px rgba(255,106,43,.35))}
+.lk svg{width:100%;height:100%}
+.lk svg > rect{display:none}
+.chips{position:absolute;left:640px;top:96px;z-index:2;display:grid;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,16,.55);font:400 16px M;color:#f3f1ee;backdrop-filter:blur(8px)}
+.chip b{width:7px;height:7px;border-radius:50%;background:#ff6a2b;box-shadow:0 0 8px #ff6a2b}
+.chip.k2 b{background:#4f72ff;box-shadow:0 0 8px #4f72ff}
+.chip.k3 b{background:#5fd39a;box-shadow:0 0 8px #5fd39a}
+</style>
+<div class="bn" id="bn">
+  <canvas id="c"></canvas>
+  <div class="lk" id="lk"></div>
+  <div class="chips"><span class="chip"><b></b>key 1 · your wallet</span><span class="chip k2"><b></b>key 2 · your secret</span><span class="chip k3"><b></b>thief with 1 key · blocked</span></div>
+  <div class="tag">a stolen wallet<br>alone moves<br><span class="g">nothing.</span></div>
+  <div class="sub">two-key vault on robinhood chain<br>no admin key · no fee · verified source</div>
+  <div class="dom"><i></i>twinlatch.cloud</div>
+</div>
+<script type="module">
+import { blobs } from "./blobs.mjs";
+const mark = await (await fetch("mark.txt")).text();
+document.getElementById("lk").innerHTML = mark;
+window.__T_MODE = true; window.__T = 7.3; window.__M = [-.35, .05];
+const c = document.getElementById("c");
+blobs(c, { anchors: [[-.62, .12, .3, 0], [-.3, -.22, .22, 1.7], [-1.02, .3, .1, 3.1], [-.1, .3, .09, 4.4], [-.4, .05, .07, 2.2]] });
+await document.fonts.ready;
+c.__draw(); window.ready = true;
+</script>

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#050507}
+.av{position:relative;width:400px;height:400px;overflow:hidden;background:radial-gradient(60% 60% at 50% 50%,#111019,#050507)}
+.av canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.av .m{position:absolute;inset:18px;filter:drop-shadow(0 0 26px rgba(255,106,43,.45)) drop-shadow(0 0 30px rgba(79,114,255,.35))}
+.av svg{width:100%;height:100%}
+.av svg > rect{display:none}
+</style>
+<div class="av" id="av"><canvas id="c"></canvas><div class="m" id="m"></div></div>
+<script type="module">
+import { blobs } from "./blobs.mjs";
+document.getElementById("m").innerHTML = await (await fetch("mark.txt")).text();
+window.__T_MODE = true; window.__T = 3.1; window.__M = [0, 0];
+const c = document.getElementById("c");
+blobs(c, { anchors: [[0, 0, .43, 0]] });
+c.__draw(); window.ready = true;
+</script>

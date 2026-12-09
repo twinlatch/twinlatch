@@ -1,0 +1,149 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:J;font-weight:300;src:url(jost-latin-300-normal.woff2)}
+@font-face{font-family:J;font-weight:400;src:url(jost-latin-400-normal.woff2)}
+@font-face{font-family:J;font-weight:500;src:url(jost-latin-500-normal.woff2)}
+@font-face{font-family:M;src:url(jetbrains-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#050507;color:#f3f1ee;font-family:J;overflow:hidden}
+#v{position:relative;width:1280px;height:720px;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%}
+.sc{position:absolute;inset:0;opacity:0}
+.grad{background:linear-gradient(120deg,#ffb35c,#ff6a2b 30%,#ff4f8b 55%,#4f72ff 85%,#9fdcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* s1 terminal */
+.term{position:absolute;left:120px;top:210px;font:400 34px/1.7 M}
+.term .l{white-space:pre;overflow:hidden;display:block}
+.term .r{color:#ff5a5f}
+.term .cur{display:inline-block;width:.55em;height:1em;background:#ff6a2b;vertical-align:-.12em;margin-left:4px}
+/* s2 heist */
+.tx{position:absolute;left:120px;top:150px;width:1040px;padding:28px 32px;border-radius:20px;border:1px solid rgba(255,255,255,.16);background:rgba(10,10,16,.72);font:400 26px/1.6 M}
+.tx .k{color:#85828f}
+.stamp{position:absolute;left:50%;top:430px;transform:translate(-50%,0) rotate(-6deg) scale(1);padding:14px 40px;border:4px solid #ff6a2b;border-radius:999px;color:#ff6a2b;font:500 96px/1 J;letter-spacing:.08em;text-shadow:0 0 30px #ff6a2b;box-shadow:0 0 60px -10px #ff6a2b,inset 0 0 40px -14px #ff6a2b}
+.why{position:absolute;left:0;right:0;top:600px;text-align:center;font:400 26px M;color:#bdbac6}
+/* s3 mega */
+.mega{position:absolute;left:90px;top:70px;right:90px;font:400 190px/.84 J;letter-spacing:-.045em;display:grid}
+.mega span{display:block}.mega .a{justify-self:start}.mega .b{justify-self:end}.mega .cc{justify-self:start;margin-left:180px}
+.mega i{display:inline-block;font-style:normal}
+.mega .cc{background:none!important}.mega .cc i{background:linear-gradient(120deg,#ffb35c,#ff6a2b 30%,#ff4f8b 55%,#4f72ff 85%,#9fdcff);background-size:600% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* s4 moves */
+.mv-h{position:absolute;left:0;right:0;top:110px;text-align:center;font:400 64px/1 J;letter-spacing:-.03em}
+.mv{position:absolute;left:150px;right:150px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.pill{padding:30px 26px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,16,.7)}
+.pill b{display:block;font:300 58px/1 J;color:#85828f}
+.pill h3{margin:16px 0 6px;font:500 34px/1.1 J}
+.pill p{margin:0;font:400 19px/1.4 M;color:#bdbac6}
+.pill.on{border-color:rgba(255,106,43,.7);background:linear-gradient(140deg,rgba(255,106,43,.18),rgba(79,114,255,.1));box-shadow:0 0 50px -16px #ff6a2b}
+.pill.on b{color:#ff6a2b}
+.mv-f{position:absolute;left:0;right:0;top:590px;text-align:center;font:400 26px M;color:#bdbac6}
+/* s5 facts */
+.fx-h{position:absolute;left:0;right:0;top:90px;text-align:center;font:400 60px/1 J;letter-spacing:-.03em}
+.facts{position:absolute;left:130px;right:130px;top:220px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.f{padding:30px 32px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,16,.72)}
+.f b{display:block;font:400 44px/1.05 J;letter-spacing:-.02em}
+.f small{display:block;margin-top:10px;font:400 19px M;color:#85828f}
+/* s6 end */
+.end{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:26px;text-align:center}
+.end .lk{width:240px;height:240px;filter:drop-shadow(0 0 40px rgba(255,106,43,.5)) drop-shadow(0 0 40px rgba(79,114,255,.4))}
+.end .lk svg{width:100%;height:100%}.end .lk svg>rect{display:none}
+.end .w{font:500 92px/1 J;letter-spacing:-.04em}
+.end .cta{display:inline-flex;gap:14px;align-items:center;padding:18px 34px;border-radius:999px;background:linear-gradient(120deg,#ffb35c,#ff6a2b 45%,#ff4f8b);color:#160904;font:500 30px J}
+.end .s{font:400 22px M;color:#bdbac6}
+.flash{position:absolute;inset:0;background:#ff6a2b;opacity:0;mix-blend-mode:screen}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffb35c,#ff6a2b,#ff4f8b,#4f72ff,#9fdcff)}
+</style>
+<div id="v">
+  <canvas id="c"></canvas>
+  <div class="sc" id="s1"><div class="term">
+    <span class="l" id="t1"></span><span class="l r" id="t2"></span><span class="l" id="t3"></span>
+  </div></div>
+  <div class="sc" id="s2">
+    <div class="tx" id="tx"><span class="k">thief →</span> vault.announce(ETH, 2.5, 0x9f…c3e)<br><span class="k">signer</span> your wallet <span style="color:#5fd39a">✓ valid signature</span><br><span class="k">key 2 </span> secret seal <span style="color:#ff5a5f">✗ none</span></div>
+    <div class="stamp" id="stamp">BLOCKED</div>
+    <div class="why" id="why">revert NotSealed · the 2.5 ETH stays put</div>
+  </div>
+  <div class="sc" id="s3"><div class="mega" id="mega"><span class="a">two keys</span><span class="b">one</span><span class="cc grad">vault.</span></div></div>
+  <div class="sc" id="s4">
+    <div class="mv-h">three moves. <span class="grad">only you can make them.</span></div>
+    <div class="mv">
+      <div class="pill" id="p1"><b>01</b><h3>seal</h3><p>commit a hash of the plan</p></div>
+      <div class="pill" id="p2"><b>02</b><h3>announce</h3><p>reveal one link of your secret</p></div>
+      <div class="pill" id="p3"><b>03</b><h3>execute</h3><p>funds move · secret rotates</p></div>
+    </div>
+    <div class="mv-f">wallet = key 1 · secret on your device = key 2</div>
+  </div>
+  <div class="sc" id="s5">
+    <div class="fx-h">nothing to trust. <span class="grad">everything to check.</span></div>
+    <div class="facts">
+      <div class="f" id="f1"><b>no admin key</b><small>no owner · no upgrade path</small></div>
+      <div class="f" id="f2"><b>no protocol fee</b><small>only gas · ≈ $0.04 a month</small></div>
+      <div class="f" id="f3"><b>exact match</b><small>source verified on sourcify</small></div>
+      <div class="f" id="f4"><b>open source</b><small>mit · github · npx twinlatch</small></div>
+    </div>
+  </div>
+  <div class="sc" id="s6"><div class="end">
+    <div class="lk" id="lk"></div>
+    <div class="w">twinlatch<span style="color:#ff6a2b">.</span></div>
+    <div class="cta">rob your own vault <span>→</span></div>
+    <div class="s">twinlatch.cloud · robinhood chain</div>
+  </div></div>
+  <div class="flash" id="flash"></div>
+  <div class="bar" id="bar"></div>
+</div>
+<script type="module">
+import { blobs } from "./blobs.mjs";
+const $ = (i) => document.getElementById(i);
+$("lk").innerHTML = await (await fetch("mark.txt")).text();
+// wrap mega letters
+$("mega").querySelectorAll("span").forEach((s) => { s.innerHTML = [...s.textContent].map((ch) => `<i>${ch === " " ? "&nbsp;" : ch}</i>`).join(""); });
+const letters = [...$("mega").querySelectorAll("i")];
+window.__T_MODE = true; window.__T = 0; window.__M = [0, 0];
+const c = $("c");
+blobs(c, { layout: "hero" });
+const DUR = 22;
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - cl(x), 3);
+const back = (x) => { x = cl(x); const k = 1.7; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+const win = (t, a, b, f = .35) => cl((t - a) / f) * cl((b - t) / f); // scene visibility with fades
+const type = (el, s, t, a, cps = 26) => { const n = Math.floor(cl((t - a) * cps / s.length) * s.length); el.innerHTML = s.slice(0, n) + (n < s.length && t >= a ? '<span class="cur"></span>' : ""); };
+window.setT = (t) => {
+  // blobs: dim at start, bloom from s3 on; the pointer blob plays "thief" in s2
+  window.__T = t * 1.6;
+  const thief = t < 3.5 ? [-1.2, -.2] : t < 7 ? [-1.2 + ease((t - 3.5) / 2.2) * 1.3, .1 * Math.sin(t * 3)] : [Math.sin(t * .7) * .25, Math.cos(t * .6) * .2];
+  window.__M = thief;
+  c.style.opacity = t < 3.2 ? .25 + .1 * Math.sin(t * 4) : t < 7 ? .45 : t < 10.6 ? 1 : t < 11.2 ? 1 - (t - 10.6) * 1.1 : t < 18.4 ? .34 : Math.min(.75, .34 + (t - 18.4));
+  c.style.filter = t > 5.2 && t < 5.6 ? "hue-rotate(-40deg) saturate(1.6)" : "none";
+  c.__draw();
+  // s1
+  $("s1").style.opacity = win(t, 0, 3.6, .3);
+  type($("t1"), "> seed phrase leaked", t, .2);
+  type($("t2"), "> drainer has your wallet", t, 1.25);
+  type($("t3"), "> sweeping everything…", t, 2.4);
+  // s2
+  $("s2").style.opacity = win(t, 3.6, 7.2);
+  $("tx").style.transform = `translateY(${(1 - ease((t - 3.6) / .5)) * 30}px)`;
+  const sk = t > 5.2 && t < 5.7 ? Math.sin(t * 90) * 8 : 0;
+  const st = back((t - 5.2) / .35);
+  $("stamp").style.opacity = t > 5.2 ? 1 : 0;
+  $("stamp").style.transform = `translate(calc(-50% + ${sk}px), 0) rotate(-6deg) scale(${t > 5.2 ? 2.2 - 1.2 * st : 2})`;
+  $("why").style.opacity = ease((t - 5.7) / .4);
+  $("flash").style.opacity = t > 5.2 && t < 5.5 ? (.35 * (1 - (t - 5.2) / .3)) : 0;
+  // s3
+  $("s3").style.opacity = win(t, 7.2, 10.8);
+  letters.forEach((el, i) => { const k = ease((t - 7.35 - i * .05) / .55); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 60}px)`; el.style.filter = `blur(${(1 - k) * 10}px)`; });
+  $("mega").querySelectorAll(".cc i").forEach((el, i) => { el.style.backgroundPosition = `${-(i * 110) - t * 60}px 0`; });
+  // s4
+  $("s4").style.opacity = win(t, 10.8, 15.2);
+  ["p1", "p2", "p3"].forEach((id, i) => { const a = 11.3 + i * 1.05; const k = back((t - a) / .45); $(id).style.transform = `translateY(${(1 - cl(k)) * 40}px) scale(${.9 + .1 * k})`; $(id).style.opacity = cl((t - a) / .25); $(id).classList.toggle("on", t > a + .35 && t < a + 1.4 + (i === 2 ? 9 : 0)); });
+  // s5
+  $("s5").style.opacity = win(t, 15.2, 18.6);
+  ["f1", "f2", "f3", "f4"].forEach((id, i) => { const a = 15.55 + i * .28; const k = back((t - a) / .45); $(id).style.opacity = cl((t - a) / .25); $(id).style.transform = `translateY(${(1 - cl(k)) * 36}px) scale(${.92 + .08 * k})`; });
+  // s6
+  $("s6").style.opacity = cl((t - 18.6) / .4);
+  const e = back((t - 18.7) / .6);
+  $("lk").style.transform = `scale(${.6 + .4 * e}) rotate(${(1 - cl(e)) * -20}deg)`;
+  document.querySelector(".end .cta").style.transform = `scale(${1 + .03 * Math.sin(t * 5)})`;
+  $("bar").style.width = `${cl(t / DUR) * 100}%`;
+};
+await document.fonts.ready;
+setT(0);
+window.DUR = DUR; window.ready = true;
+</script>
