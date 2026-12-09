@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:S;src:url(f/stardos-stencil-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:N;src:url(f/newsreader-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:N;src:url(f/newsreader-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:N;src:url(f/newsreader-latin-400-italic.woff2);font-style:italic}
+@font-face{font-family:M;src:url(f/jetbrains-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:M;src:url(f/jetbrains-mono-latin-600-normal.woff2);font-weight:600}
+:root{--paper:#efebe3;--p2:#e5e0d5;--p3:#d9d3c6;--ink:#15120f;--ink2:#48433c;--ink3:#6b655c;--red:#a8102c;--ok:#24563a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:N,Georgia,serif;position:relative}
+body::before{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(0deg,transparent 0 39px,rgba(21,18,15,.05) 39px 40px),
+ repeating-linear-gradient(90deg,transparent 0 39px,rgba(21,18,15,.05) 39px 40px);pointer-events:none}
+.frame{position:absolute;inset:36px;border:3px solid var(--ink)}
+.top{position:absolute;left:84px;right:84px;top:72px;display:flex;justify-content:space-between;align-items:center;font-family:M;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.brand{display:flex;align-items:center;gap:16px;color:var(--ink);font-family:S;font-size:34px;letter-spacing:0;text-transform:none}
+.brand svg{width:48px;height:48px}
+.foot{position:absolute;left:84px;right:84px;bottom:70px;display:flex;justify-content:space-between;align-items:flex-end;font-family:M;font-size:24px;color:var(--ink2)}
+.foot b{font-family:S;font-size:40px;color:var(--ink);font-weight:700}
+.foot .u{border-bottom:4px solid var(--red);padding-bottom:2px}
+.num{font-family:S;color:var(--red);font-size:44px;margin-right:18px}
+h1{font-family:S;font-weight:700;font-size:96px;line-height:.98;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--red)}
+.lede{font-size:34px;line-height:1.3;color:var(--ink2);max-width:640px}
+.main{position:absolute;left:84px;right:84px;top:150px;bottom:150px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.stamp{display:inline-block;font-family:S;color:var(--red);border:6px solid var(--red);padding:10px 26px;font-size:64px;transform:rotate(-8deg);letter-spacing:.04em;background:rgba(239,235,227,.85)}
+.mono{font-family:M}
+.card{background:#f7f4ee;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:34px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.k{display:flex;align-items:center;gap:20px;padding:22px 24px;border:3px solid var(--ink);background:#f7f4ee;font-size:32px}
+.k .dot{width:44px;height:44px;border-radius:50%;flex:none}
+.k .tag{margin-left:auto;font-family:M;font-size:22px;letter-spacing:.1em;padding:6px 12px}
+.plus{font-family:S;font-size:56px;text-align:center;line-height:1;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:30px}
+th{font-family:M;font-weight:400;font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 0 14px}
+td{padding:20px 0;border-top:2px solid rgba(21,18,15,.25)}
+td.bad{font-family:S;color:var(--red);font-size:34px}
+td.good{font-family:S;color:var(--ok);font-size:34px}
+.sec{display:none}
+</style></head>
+<body>
+<div class="frame"></div>
+<div class="top">
+  <div class="brand"><svg viewBox="0 0 64 64"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#efebe3" stroke="#15120f" stroke-width="3"/><circle cx="25" cy="25" r="11" fill="#15120f"/><path d="M23 31 H41 L45 53 H19 Z" fill="#15120f"/><circle cx="39" cy="25" r="11" fill="#a8102c"/></svg>twinlatch</div>
+  <div id="kicker"></div>
+</div>
+
+<!-- A -->
+<section class="sec" id="A"><div class="main" style="bottom:220px;top:130px">
+  <div><h1>Your seed phrase leaked.<br><em>Your vault didn't move.</em></h1>
+  <p class="lede" style="margin-top:34px">Withdrawing needs two keys. A thief with your wallet holds only one.</p></div>
+  <div style="position:relative">
+    <div class="k"><span class="dot" style="background:var(--ink)"></span>Wallet key<span class="tag" style="background:var(--ink);color:var(--paper)">STOLEN</span></div>
+    <div class="plus">+</div>
+    <div class="k" style="border-style:dashed;color:var(--ink3)"><span class="dot" style="background:transparent;border:4px dashed var(--red)"></span>Secret key<span class="tag" style="border:2px solid var(--ink3)">NOT IN HAND</span></div>
+    <div class="mono" style="margin-top:34px;font-size:24px;line-height:1.7;color:var(--ink2)">
+      → seal(plan)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--red)">no secret</span><br>
+      → announce&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--red)">reverted</span><br>
+      → execute&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--red)">nothing to run</span></div>
+    <div class="stamp" style="position:absolute;right:0;bottom:-120px;font-size:50px;padding:6px 20px">BLOCKED</div>
+  </div>
+</div></section>
+
+<!-- B -->
+<section class="sec" id="B"><div class="main" style="grid-template-columns:.8fr 1.2fr">
+  <div><h1>Hot wallet<br>vs <em>two-key</em><br>vault.</h1>
+  <p class="lede" style="margin-top:34px">Two keys, not magic. If both are stolen, it's gone. Every row is how the contract behaves.</p></div>
+  <div class="card"><table>
+    <tr><th>If this happens</th><th>Hot wallet</th><th>Twinlatch</th></tr>
+    <tr><td>Seed phrase phished</td><td class="bad">Gone</td><td class="good">Safe</td></tr>
+    <tr><td>Malicious approval signed</td><td class="bad">Drained</td><td class="good">Safe</td></tr>
+    <tr><td>Record file stolen</td><td style="color:var(--ink3)">n/a</td><td class="good">Safe*</td></tr>
+    <tr><td>Wallet + record + password</td><td class="bad">Gone</td><td class="bad">Gone</td></tr>
+  </table><p class="mono" style="font-size:20px;color:var(--ink3);margin-top:16px">* while your wallet key stays yours</p></div>
+</div></section>
+
+<!-- C -->
+<section class="sec" id="C"><div class="main">
+  <div><h1>Is your wallet<br><em>already taken?</em></h1>
+  <p class="lede" style="margin-top:34px">Sweeper bots delegate a leaked wallet's code (EIP-7702). Paste any Robinhood Chain address and read it straight from the chain. Nothing to sign.</p></div>
+  <div class="card">
+    <div class="mono" style="font-size:22px;color:var(--ink3);letter-spacing:.1em">WALLET CHECK</div>
+    <div class="row" style="margin:16px 0 26px;border:3px solid var(--ink);padding:16px 18px;font-family:M;font-size:26px;background:#fff">0x3f2a…9c1e<span style="background:var(--ink);color:var(--paper);padding:6px 14px;font-size:20px">CHECK</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-family:S;font-size:30px">
+      <div style="border:4px solid var(--ok);color:var(--ok);padding:14px;text-align:center">CLEAN</div>
+      <div style="border:4px solid var(--red);color:var(--red);padding:14px;text-align:center">DELEGATED</div>
+      <div style="border:4px solid var(--ink);padding:14px;text-align:center">PLAN PENDING</div>
+      <div style="border:4px solid var(--ink3);color:var(--ink3);padding:14px;text-align:center">CONTRACT</div>
+    </div>
+    <div class="mono" style="font-size:20px;color:var(--ink3);margin-top:20px">code · delegation · balance · vault status</div>
+  </div>
+</div></section>
+
+<!-- D -->
+<section class="sec" id="D"><div style="position:absolute;left:84px;right:84px;top:160px">
+  <h1 style="font-size:88px">Same start. Same end.<br><em>Different wallet.</em></h1>
+  <div class="card" style="margin-top:50px;font-family:M;font-size:40px;line-height:1.9">
+    <div class="row"><span><b>0x3f2a</b><span style="color:var(--ink3)">b84d01e7c5a93f6d20e8b17c4a5f3d08</span><b>9c1e</b></span><span style="font-size:22px;letter-spacing:.1em;color:var(--ok)">YOU SENT BEFORE</span></div>
+    <div class="row"><span><b>0x3f2a</b><span style="color:var(--red);background:rgba(168,16,44,.1)">e6c1974ab02d58f3c7e40a9b16d2f5e7</span><b>9c1e</b></span><span style="font-size:22px;letter-spacing:.1em;color:var(--red)">LOOK-ALIKE</span></div>
+  </div>
+  <p class="lede" style="max-width:1200px;margin-top:40px">Twinlatch checks every withdrawal address. A look-alike turns red and the button stays locked until you compare.</p>
+</div></section>
+
+<!-- E -->
+<section class="sec" id="E"><div class="main">
+  <div><h1>Two keys cost<br><em>gas. That's it.</em></h1>
+  <p class="lede" style="margin-top:34px">No protocol fee. 4 withdrawals + 4 top-ups a month on Robinhood Chain, at the live gas price:</p></div>
+  <div class="card" style="text-align:center">
+    <div style="font-family:S;font-size:200px;line-height:1;color:var(--red)" id="cost">$0.03</div>
+    <div class="mono" style="font-size:26px;letter-spacing:.12em;margin-top:6px">PER MONTH</div>
+    <div class="mono" style="font-size:20px;color:var(--ink3);margin-top:28px;line-height:1.7;text-align:left" id="costwhy"></div>
+  </div>
+</div></section>
+
+<!-- F -->
+<section class="sec" id="F"><div style="position:absolute;left:84px;right:84px;top:160px">
+  <h1>Three moves. <em>No one can redirect the last.</em></h1>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:60px">
+    <div class="card"><div class="num">I</div><div style="font-family:S;font-size:44px;margin:16px 0 12px">Deposit</div><div style="font-size:28px;color:var(--ink2);line-height:1.35">Funds land under a commitment: a hash of your secret.</div></div>
+    <div class="card"><div class="num">II</div><div style="font-family:S;font-size:44px;margin:16px 0 12px">Seal + announce</div><div style="font-size:28px;color:var(--ink2);line-height:1.35">Pin the plan first: asset, amount, recipient.</div></div>
+    <div class="card" style="background:var(--ink);color:var(--paper);box-shadow:10px 10px 0 var(--red)"><div class="num">III</div><div style="font-family:S;font-size:44px;margin:16px 0 12px">Execute</div><div style="font-size:28px;line-height:1.35;color:#d9d3c6">Reveal the secret. Funds go exactly where the plan said.</div></div>
+  </div>
+</div></section>
+
+<!-- G -->
+<section class="sec" id="G"><div class="main">
+  <div><h1>Your second key,<br><em>on paper.</em></h1>
+  <p class="lede" style="margin-top:34px">Print your record as a QR code plus text. Never the password. Restore with any phone camera and "Paste record text".</p></div>
+  <div style="position:relative;transform:rotate(2deg)">
+    <div class="card" style="background:#fff;display:flex;gap:30px;align-items:center">
+      <div id="qr" style="width:300px;height:300px;flex:none"></div>
+      <div class="mono" style="font-size:22px;line-height:1.8;color:var(--ink2)">TWINLATCH RECORD<br><span style="color:var(--ink3)">wallet</span> 0x…<br><span style="color:var(--ink3)">nonce</span> n<br><span style="color:var(--ink3)">password</span> <span style="color:var(--red)">not printed</span></div>
+    </div>
+    <div class="mono" style="font-size:18px;color:var(--ink3);margin-top:22px;transform:rotate(-2deg)">example sheet · QR here encodes twinlatch.cloud</div>
+  </div>
+</div></section>
+
+<!-- H -->
+<section class="sec" id="H"><div class="main" style="grid-template-columns:.85fr 1.15fr">
+  <div><h1>The whole vault<br><em>from a terminal.</em></h1>
+  <p class="lede" style="margin-top:34px">Open, withdraw, rotate, rescue a gas-swept wallet. Hardware wallet? <span class="mono" style="font-size:28px">--print</span> hands you the calldata.</p></div>
+  <div class="card" style="background:var(--ink);color:#e9e4da;font-family:M;font-size:26px;line-height:1.75;box-shadow:10px 10px 0 var(--red)">
+    <div style="color:#8f887c">$ npx twinlatch status 0x3f2a…9c1e</div>
+    <div>vault&nbsp;&nbsp;&nbsp;0xA035…1083 <span style="color:#8f887c">(v3)</span></div>
+    <div>chain&nbsp;&nbsp;&nbsp;Robinhood · 4663</div>
+    <div style="margin-top:18px;color:#8f887c">$ npx twinlatch withdraw --print</div>
+    <div>seal&nbsp;&nbsp;&nbsp;&nbsp;→ sign on your Ledger</div>
+    <div>announce → sign on your Ledger</div>
+    <div style="margin-top:18px;color:#8f887c">$ npx twinlatch resume</div>
+    <div style="color:#f2a3b2">execute ✓ sent</div>
+  </div>
+</div></section>
+
+<div class="foot"><span id="ft">Robinhood Chain · beta · not audited yet</span><b><span class="u">twinlatch.cloud</span></b></div>
+<script src="qrcode.js"></script><script src="gas.js"></script>
+<script>
+const id=(location.hash||'#A').slice(1);
+document.getElementById(id).style.display='block';
+const kick={A:'01 / Heist',B:'02 / What it guards',C:'03 / Wallet check',D:'04 / Address poisoning',E:'05 / Cost',F:'06 / How it works',G:'07 / Paper backup',H:'08 / CLI · npm'};
+document.getElementById('kicker').textContent=kick[id];
+if(id==='H')document.getElementById('ft').textContent='npmjs.com/package/twinlatch';
+if(id==='G'){const q=qrcode(0,'M');q.addData('https://twinlatch.cloud');q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:10,margin:0,scalable:true});}
+if(id==='E'&&window.GAS){const g=GAS,per=4*(g.gasUsed.seal+g.gasUsed.announce+g.gasUsed.execute)+4*g.gasUsed.deposit;const eth=per*Number(g.gasPriceWei)/1e18;const usd=eth*g.ethUsd;
+document.getElementById('cost').textContent='$'+usd.toFixed(2);
+document.getElementById('costwhy').innerHTML=`${per.toLocaleString('en')} gas × ${(Number(g.gasPriceWei)/1e9).toFixed(4)} gwei<br>= ${eth.toFixed(7)} ETH × $${g.ethUsd.toFixed(0)}<br>live from twinlatch.cloud/api/gas`;}
+</script>
+</body></html>

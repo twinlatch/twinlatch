@@ -1,14 +1,14 @@
 TWINLATCH PROMO POSTS (8 single posts, each with its image from this folder)
-Suggested pace: the launch thread first, then 1-2 of these a day. Many posts at once from a new account look like spam to X.
+Scheduled on X for Dec 9 2026 (WIB), all out by 18:00. Cards: card-*.png (1600x900 @1.5x), source in source/card.html.
 
-A. [p02-heist-blocked.png]
+A. [p02-heist-blocked.png] (posted 09:13 WIB Dec 9)
 Someone has your seed phrase. Now what?
 
 With Twinlatch they still need a second key: a secret that never left your device. Their announce reverts, nothing is pinned, nothing is frozen.
 
 Try to rob a vault yourself (it runs in your browser): twinlatch.cloud
 
-B. [p04-guards.png]
+B. [card-B.png] 12:00
 Hot wallet vs Twinlatch vault:
 
 Seed phrase phished: gone vs safe
@@ -19,28 +19,28 @@ Both keys stolen? Gone. Two keys, not magic.
 
 twinlatch.cloud
 
-C. [p05-wallet-check.png]
+C. [card-C.png] 13:00
 Is your wallet already taken?
 
 Sweeper bots drain leaked keys by delegating the wallet's code (EIP-7702). Paste any address on Robinhood Chain and see code, delegation, balance and vault status, read straight from the chain.
 
 Nothing to sign. twinlatch.cloud
 
-D. [p07-poisoning.png]
+D. [card-D.png] 14:00
 Address poisoning: a look-alike address that starts and ends like yours.
 
 Twinlatch checks every withdrawal address. Same start and end, different middle? It turns red and makes you compare before anything is sent.
 
 twinlatch.cloud/app
 
-E. [p06-cost.png]
+E. [card-E.png] 15:00
 What does a two-key vault cost?
 
-No protocol fee. Only gas. At today's gas price, 4 withdrawals and 4 top-ups a month on Robinhood Chain come to about 4 cents.
+No protocol fee. Only gas. At today's gas price, 4 withdrawals and 4 top-ups a month on Robinhood Chain come to about 3 cents.
 
 Live calculator: twinlatch.cloud
 
-F. [p03-how.png]
+F. [card-F.png] 16:00
 Three moves:
 
 I. Deposit under a commitment (a hash of your secret)
@@ -51,14 +51,14 @@ No one can redirect step III.
 
 twinlatch.cloud
 
-G. [p08-paper-backup.png]
+G. [card-G.png] 17:00
 Your secret lives in an encrypted record file. Lose the file and the password, lose the funds.
 
 So now you can print it: a QR code plus the text, never the password. Restore with any phone camera and "Paste record text".
 
 twinlatch.cloud/app
 
-H. [no image, or p01-hero.png]
+H. [card-H.png] 17:45
 For builders: the whole vault from a terminal.
 
 npx twinlatch status <address>
