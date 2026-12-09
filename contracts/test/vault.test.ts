@@ -136,8 +136,11 @@ describe("TwinlatchVault", () => {
     await viem.assertions.revertWithCustomError(vault.write.announceBySig([alice.account.address, p.announce.link, p.announce.intent, deadline, Number(bad.v), bad.r, bad.s], as(bob)), vault, "BadSignature");
     await vault.write.seal([p.announce.seal], as(bob));
     await vault.write.announceBySig(args, as(bob));
-    await viem.assertions.revertWithCustomError(vault.write.announceBySig(args, as(bob)), vault, "WrongLink");
+    // replaying the same signature: same seal, not strictly older, so the live plan stays
+    await viem.assertions.revertWithCustomError(vault.write.announceBySig(args, as(bob)), vault, "AnnouncementPending");
     await exec(p.execute, bob);
+    // and after execute the nonce moved on, so the old signature no longer verifies
+    await viem.assertions.revertWithCustomError(vault.write.announceBySig(args, as(bob)), vault, "BadSignature");
     assert.equal(await vault.read.nonces([alice.account.address]), 1n);
     // expired deadline
     await viem.assertions.revertWithCustomError(vault.write.announceBySig([alice.account.address, p.announce.link, p.announce.intent, 1n, Number(sig.v), sig.r, sig.s], as(bob)), vault, "Expired");
@@ -375,9 +378,59 @@ describe("TwinlatchVault", () => {
     assert.equal((await pc.getTransactionReceipt({ hash: hThiefSeal })).status, "success");
     assert.equal((await pc.getTransactionReceipt({ hash: hThief })).status, "reverted");
     assert.equal((await pc.getTransactionReceipt({ hash: hAlice })).status, "success");
-    // and a block later his seal is old enough, but the link is spent: WrongLink, the account is not frozen
-    await viem.assertions.revertWithCustomError(vault.write.announce([p.announce.link, junk], as(alice)), vault, "WrongLink");
+    // a block later his seal is old enough, but it is newer than alice's: he cannot take the place of her plan
+    await viem.assertions.revertWithCustomError(vault.write.announce([p.announce.link, junk], as(alice)), vault, "AnnouncementPending");
     await exec(p.execute, alice);
     assert.equal(await vault.read.nonces([alice.account.address]), 1n);
+  });
+
+  it("a thief who drops the owner's announce and pins his own plan is replaced by the owner's older seal", async () => {
+    const s = await open(alice);
+    const p = await plan(alice, s, 0, { recipient: bob.account.address, amount: parseEther("0.5") });
+    await vault.write.seal([p.announce.seal], as(alice)); // the owner seals first, then broadcasts announce
+    await networkHelpers.time.increase(5);
+    // the thief (same key) reads the link from the pending tx, drops it with his own nonce, seals and announces junk
+    const junk = "0x" + "66".repeat(32);
+    await vault.write.seal([sealOf({ depositor: alice.account.address, link: p.announce.link, intent: junk })], as(mallory));
+    await networkHelpers.time.increase(2);
+    await vault.write.announce([p.announce.link, junk], as(alice));
+    assert.equal((await vault.read.accountOf([alice.account.address]))[2], junk);
+    // the owner announces again: her seal is older, so her plan takes the place of his
+    await vault.write.announce([p.announce.link, p.announce.intent], as(alice));
+    assert.equal((await vault.read.accountOf([alice.account.address]))[2], p.announce.intent);
+    // he cannot take it back: any seal he makes now is newer than hers
+    await viem.assertions.revertWithCustomError(vault.write.announce([p.announce.link, junk], as(alice)), vault, "AnnouncementPending");
+    const junk2 = "0x" + "77".repeat(32);
+    await vault.write.seal([sealOf({ depositor: alice.account.address, link: p.announce.link, intent: junk2 })], as(mallory));
+    await networkHelpers.time.increase(2);
+    await viem.assertions.revertWithCustomError(vault.write.announce([p.announce.link, junk2], as(alice)), vault, "AnnouncementPending");
+    // the owner's plan executes as pinned
+    const before = await pc.getBalance({ address: bob.account.address });
+    await networkHelpers.time.increase(1);
+    await exec(p.execute, bob);
+    assert.ok((await pc.getBalance({ address: bob.account.address })) > before);
+    assert.equal(await vault.read.nonces([alice.account.address]), 1n);
+  });
+
+  it("replacing a live plan needs a strictly older seal (same-time seals cannot swap) and the same link", async () => {
+    const s = await open(alice);
+    const p = await plan(alice, s, 0, { recipient: bob.account.address, amount: 1n });
+    const q = await plan(alice, s, 0, { recipient: bob.account.address, amount: 2n }); // same link, other plan
+    assert.equal(p.announce.link, q.announce.link);
+    await provider.request({ method: "evm_setAutomine", params: [false] });
+    await vault.write.seal([p.announce.seal], { ...as(alice), gas: 100000n });
+    await vault.write.seal([q.announce.seal], { ...as(alice), gas: 100000n });
+    await networkHelpers.mine();
+    await provider.request({ method: "evm_setAutomine", params: [true] });
+    await networkHelpers.time.increase(1);
+    await vault.write.announce([p.announce.link, p.announce.intent], as(alice));
+    await viem.assertions.revertWithCustomError(vault.write.announce([q.announce.link, q.announce.intent], as(alice)), vault, "AnnouncementPending");
+    // the next link with an old seal is still a new plan, so the live one blocks it until the TTL
+    const r = planMove({ secret: s, ...ctx(alice, 0), lastLink: p.announce.link, recipient: bob.account.address, amount: 3n });
+    await vault.write.seal([r.announce.seal], as(alice));
+    await networkHelpers.time.increase(1);
+    await viem.assertions.revertWithCustomError(vault.write.announce([r.announce.link, r.announce.intent], as(alice)), vault, "AnnouncementPending");
+    await networkHelpers.time.increase(1);
+    await exec(p.execute, alice);
   });
 });

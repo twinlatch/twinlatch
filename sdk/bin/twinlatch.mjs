@@ -4,10 +4,10 @@
 import { readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { createPublicClient, createWalletClient, http, defineChain, parseUnits, formatUnits, getAddress, isAddress, parseAbi, parseSignature } from "viem";
+import { createPublicClient, createWalletClient, http, defineChain, parseUnits, formatUnits, getAddress, isAddress, parseAbi, parseSignature, encodeFunctionData } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
-  vaultAbi, NATIVE, ZERO32, ANNOUNCE_TTL, canReveal, newSecret, planMove, intentOf, announceTypedData, nextLink, linksOf,
+  vaultAbi, NATIVE, ZERO32, ANNOUNCE_TTL, canReveal, newSecret, planMove, intentOf, announceTypedData, nextLink, linksOf, sealOf,
   makeRecord, openRecord, checkRecord, recordFileName, passwordProblem,
 } from "../src/index.mjs";
 
@@ -25,6 +25,9 @@ Usage: twinlatch <command> [options]
   withdraw --record <f> --to <addr> --amount <n> [--token <addr>]
                                    step 1 + step 2; writes the next record first
   rotate --record <f>              change the secret, move nothing
+  withdraw|rotate ... --print      hardware wallet: no key here; writes the next record and prints
+                                   the seal + announce transactions to send from your Ledger etc.,
+                                   then finish with resume
   resume --record <next.json>      finish step 2 from a next-record (tab closed, network error…)
   rescue --record <f> --to <addr> --amount <n> [--token <addr>]
                                    for a wallet whose gas is swept: it only signs (no gas);
@@ -182,10 +185,13 @@ async function finish(ctx, wc, depositor, p) {
 
 async function move(o, { rotate = false, rescue = false } = {}) {
   if (!o.record) throw new Error("--record is required");
+  const print = !!o.print;
+  if (print && rescue) throw new Error("--print is for withdraw and rotate; rescue needs the depositor key to sign");
   const ctx = await setup(o);
   const { rec, pw, inner } = await unlock(o.record);
-  const owner = await signer(ctx);
-  const me = owner.account.address;
+  // --print: no depositor key here at all. The hardware wallet sends seal and announce; `resume` sends execute.
+  const owner = print ? null : await signer(ctx);
+  const me = print ? getAddress(rec.depositor) : owner.account.address;
   sameVault(ctx, rec, me);
   const on = await accountOf(ctx, me);
   if (BigInt(rec.nonce) !== on.nonce || rec.commitment !== on.commitment) {
@@ -203,13 +209,15 @@ async function move(o, { rotate = false, rescue = false } = {}) {
   say(rotate ? "plan: change the secret, move nothing" : `plan: send ${formatUnits(amount, a.decimals)} ${a.symbol} to ${recipient}`);
   say(`  announcements left for this secret after this one: ${plan.linksLeft}`);
   const payer = rescue ? await signer(ctx, "TWINLATCH_PAYER_KEY", "Private key of the wallet that pays gas: ") : owner;
-  await confirm(o, "Continue?");
+  await confirm(o, print ? "Write the next record and print the two transactions?" : "Continue?");
 
   const pending = { secret: inner.secret, asset: plan.execute.asset, recipient: plan.execute.recipient, amount: plan.execute.amount, next: plan.execute.next, nonce: Number(on.nonce) };
   say("next record (written before anything is sent):");
   const nextPw = process.env.TWINLATCH_PASSWORD ? pw : (await ask("Same password for the next record? [Y/n] ")).trim().toLowerCase() === "n" ? await newPassword() : pw;
   const nextRec = await makeRecord({ secret: plan.nextSecret, depositor: me, nonce: plan.nextNonce, vault: ctx.vault, chainId: ctx.chainId, password: nextPw, pending, note: rotate ? "after secret change" : "after withdrawal" });
   await saveRecord(o, nextRec, nextPw);
+
+  if (print) return printSteps(ctx, me, plan, o);
 
   // step 0: the seal hides the link; announce is accepted only once the seal is older than its block
   say("step 0: seal");
@@ -232,6 +240,55 @@ async function move(o, { rotate = false, rescue = false } = {}) {
     await send(ctx, owner.wc, { address: ctx.vault, abi: vaultAbi, functionName: "announce", args: [plan.announce.link, plan.announce.intent] });
   }
   await finish(ctx, payer.wc, me, pending);
+}
+
+// --print: everything the hardware wallet must send, in order. Neither transaction reveals the secret: the link is
+// one-way, and the secret only goes on chain in execute, which `resume` sends once announce has landed.
+function printSteps(ctx, me, plan, o) {
+  const seal = encodeFunctionData({ abi: vaultAbi, functionName: "seal", args: [plan.announce.seal] });
+  const ann = encodeFunctionData({ abi: vaultAbi, functionName: "announce", args: [plan.announce.link, plan.announce.intent] });
+  const steps = [
+    { step: "seal", from: "any wallet (seal is not tied to a sender)", to: ctx.vault, value: "0", data: seal },
+    { step: "announce", from: me, to: ctx.vault, value: "0", data: ann, note: "send at least one block after the seal" },
+  ];
+  say("");
+  say(`Send these two transactions on chain ${ctx.chainId}, in order, from your hardware wallet (${short(me)}).`);
+  say("Nothing below reveals the secret. Wait for the seal to confirm before sending announce.");
+  for (const [i, x] of steps.entries()) {
+    say("");
+    say(`${i + 1}. ${x.step}   from: ${x.from}`);
+    say(`   to:    ${x.to}`);
+    say(`   value: 0`);
+    say(`   data:  ${x.data}`);
+  }
+  say("");
+  say("With Foundry and a Ledger, for example:");
+  say(`  cast send ${ctx.vault} ${seal} --ledger --rpc-url ${ctx.rpc}`);
+  say(`  cast send ${ctx.vault} ${ann} --ledger --rpc-url ${ctx.rpc}`);
+  say("");
+  say("Then finish with the next record (any wallet with a little gas can send execute; it moves funds only as pinned):");
+  say("  TWINLATCH_PAYER_KEY=<gas wallet> twinlatch resume --record <the next record just written>");
+}
+
+// If another plan sits on our link (someone with the wallet key dropped our announce and pinned his own), and
+// our seal is older, announce ours again: the contract lets an older seal take the live plan's place.
+async function reclaim(ctx, wc, dep, p, on, viaPayer) {
+  const want = intentOf({ ...p, depositor: dep, vault: ctx.vault, chainId: ctx.chainId });
+  if (on.intent === want || on.intent === ZERO32) return;
+  const mine = Number(await ctx.pc.readContract({ address: ctx.vault, abi: vaultAbi, functionName: "sealedAt", args: [sealOf({ depositor: dep, link: on.link, intent: want })] }));
+  let live = 0;
+  try { live = Number((await ctx.pc.readContract({ address: ctx.vault, abi: vaultAbi, functionName: "announcements", args: [dep] }))[2] ?? 0); } catch {}
+  if (!mine || !live || mine >= live) throw new Error("the plan pending on chain is not this one, and it cannot be replaced by it; nothing was revealed");
+  say("another plan took the place of yours on the same link; your seal is older, so announcing yours again");
+  if (!viaPayer && getAddress(wc.account.address) === dep) {
+    await send(ctx, wc, { address: ctx.vault, abi: vaultAbi, functionName: "announce", args: [on.link, want] });
+  } else {
+    const owner = await signer(ctx);
+    if (getAddress(owner.account.address) !== dep) throw new Error(`TWINLATCH_KEY must be the depositor ${dep} to sign the announcement`);
+    const deadline = BigInt((await ctx.pc.getBlock()).timestamp) + 3600n;
+    const sig = parseSignature(await owner.account.signTypedData(announceTypedData({ depositor: dep, link: on.link, intent: want, nonce: on.nonce, deadline, vault: ctx.vault, chainId: ctx.chainId })));
+    await send(ctx, wc, { address: ctx.vault, abi: vaultAbi, functionName: "announceBySig", args: [dep, on.link, want, deadline, Number(sig.v), sig.r, sig.s] });
+  }
 }
 
 // ------------------------------------------------------------------ commands
@@ -336,6 +393,7 @@ const commands = {
     const dep = getAddress(rec.depositor);
     const on = await accountOf(ctx, dep);
     if (on.nonce !== BigInt(inner.pending.nonce)) throw new Error("the account has moved on; this plan is no longer pending");
+    await reclaim(ctx, wc, dep, inner.pending, on, payerFromEnv);
     await finish(ctx, wc, dep, inner.pending);
   },
 

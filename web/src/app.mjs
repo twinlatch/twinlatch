@@ -1,8 +1,9 @@
 // The vault app: connect, deposit, withdraw (announce → execute), check records, history.
 import { createWalletClient, createPublicClient, custom, parseUnits, formatUnits, isAddress, getAddress, defineChain, parseAbi, maxUint256 } from "viem";
-import { newSecret, planMove, intentOf, vaultAbi, NATIVE, ZERO32, ANNOUNCE_TTL, canReveal, makeRecord, openRecord, checkRecord, recordFileName, passwordProblem, MIN_PASSWORD } from "twinlatch";
+import { newSecret, planMove, intentOf, sealOf, vaultAbi, NATIVE, ZERO32, ANNOUNCE_TTL, canReveal, makeRecord, openRecord, checkRecord, recordFileName, passwordProblem, MIN_PASSWORD } from "twinlatch";
 import * as alerts from "./alerts.mjs";
 import { fx } from "./fx.mjs";
+import { printPaper, askPaste } from "./paper.mjs";
 import { $, $$, api, usd, amt, ago, dur, utc, short, esc, toast, setText, countTo, copyButtons } from "./shared.mjs";
 
 const erc20 = parseAbi(["function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)", "function approve(address,uint256) returns (bool)", "function decimals() view returns (uint8)"]);
@@ -216,7 +217,7 @@ function render() {
     $("#parked").onclick = (e) => { const b = e.target.closest("[data-claim]"); if (b) claim(b.dataset.claim); };
   }
   const bal = S.view?.balances || [];
-  $("#balances").innerHTML = bal.map((b) => `<li>${logo(b)}<span>${esc(amt(b.units, b.symbol || short(b.address)))}</span>${b.valueUsd != null ? `<span class="hint">${esc(usd(b.valueUsd))}</span>` : ""}</li>`).join("");
+  $("#balances").innerHTML = bal.map((b) => `<li>${logo(b)}<span>${esc(amt(b.units, b.symbol || short(b.address)))}${b.shares != null ? `<span class="hint" title="Robinhood wallets show tokens times the dividend multiplier"> ≈ ${esc(amt(b.shares, "shares"))}</span>` : ""}</span>${b.valueUsd != null ? `<span class="hint">${esc(usd(b.valueUsd))}</span>` : ""}</li>`).join("");
   $(".first-only").hidden = open;
   $("#dep-title").textContent = open ? "Topping up" : "Opening a vault";
   $("#dep-explain").innerHTML = open
@@ -289,6 +290,7 @@ function confirmSaved(rec, text, password) {
     upd();
   };
   $("#save-again").onclick = () => download(rec);
+  $("#save-print").onclick = () => printPaper(rec);
   download(rec);
   d.showModal();
   return new Promise((res) => {
@@ -452,7 +454,16 @@ async function unlock() {
     } else if (inner.pending && BigInt(r.nonce) === on.nonce + 1n && inner.pending.nonce == on.nonce) {
       const p = inner.pending;
       const want = intentOf({ secret: p.secret, asset: p.asset, recipient: p.recipient, amount: p.amount, next: p.next, nonce: on.nonce, depositor: S.me, vault: S.cfg.vault, chainId: S.cfg.chainId });
-      if (on.intent !== want) throw new Error("this is a next-record, but its plan is not the one pending on chain. Load your current record instead.");
+      if (on.intent !== want) {
+        // another plan sits on our link (someone with this wallet's key dropped our announce): an older seal wins it back
+        const mine = Number(await S.pub.readContract({ address: S.cfg.vault, abi: vaultAbi, functionName: "sealedAt", args: [sealOf({ depositor: S.me, link: on.link, intent: want })] }));
+        let live = 0;
+        try { live = Number((await S.pub.readContract({ address: S.cfg.vault, abi: vaultAbi, functionName: "announcements", args: [S.me] }))[2] ?? 0); } catch {}
+        if (!(mine && live && mine < live)) throw new Error("this is a next-record, but its plan is not the one pending on chain. Load your current record instead.");
+        toast("Someone with this wallet's key put another plan on your link. Your seal is older: taking it back.", 8000);
+        await send({ address: S.cfg.vault, abi: vaultAbi, functionName: "announce", args: [on.link, want] });
+        S.onchain = await readOnchain();
+      }
       S.opened.resume = p;
       toast("Plan found on chain: resuming at step 2");
       await runExecute(p);
@@ -621,6 +632,7 @@ async function checkFile(file) {
   try {
     const r = await readFile(file);
     $("#ck-file-name").textContent = file.name;
+    S.ckRec = r; $("#ck-print").hidden = false;
     const lines = [`Record for <b class="mono">${esc(short(r.depositor))}</b>, nonce ${r.nonce}, encrypted, made ${esc(r.created?.slice(0, 16).replace("T", " ") || "—")} UTC`];
     if (!S.cfg.vault || getAddress(r.vault) !== getAddress(S.cfg.vault) || r.chainId !== S.cfg.chainId) lines.push(`<span class="badge red">other vault or chain</span>`);
     else {
@@ -632,7 +644,7 @@ async function checkFile(file) {
       else lines.push(`<span class="badge red">does not match the chain</span>`);
     }
     out.innerHTML = lines.map((l) => `<div>${l}</div>`).join("");
-  } catch (e) { out.innerHTML = `<div class="badge red">${esc(errMsg(e))}</div>`; }
+  } catch (e) { S.ckRec = null; $("#ck-print").hidden = true; out.innerHTML = `<div class="badge red">${esc(errMsg(e))}</div>`; }
 }
 
 // ---------------------------------------------------------------- history
@@ -737,6 +749,7 @@ async function main() {
   $("#dep-form").addEventListener("submit", deposit);
 
   dropZone($("#wd-drop"), $("#wd-file"), loadRecordFile);
+  $("#wd-paste").addEventListener("click", async () => { const f = await askPaste(); if (f) loadRecordFile(f); });
   $("#wd-open").addEventListener("click", unlock);
   $("#wd-pw").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); unlock(); } });
   ["#wd-amt", "#wd-to", "#wd-asset", "#wd-newpw", "#wd-newpw2"].forEach((s) => $(s).addEventListener("input", wdButton));
@@ -753,6 +766,8 @@ async function main() {
   }));
   $("#wd-form").addEventListener("submit", withdraw);
   dropZone($(".drop", $("#ck-form")), $("#ck-file"), checkFile);
+  $("#ck-paste").addEventListener("click", async () => { const f = await askPaste(); if (f) checkFile(f); });
+  $("#ck-print").addEventListener("click", () => { if (S.ckRec) printPaper(S.ckRec); });
 
   const health = async () => { try { const h = await api("/api/health"); setText($("#rb-block"), h.head ? h.head.toLocaleString("en-US") : "—"); $("#rb-dot").classList.toggle("off", !h.ok); } catch { $("#rb-dot").classList.add("off"); } };
   health(); setInterval(health, 15000);

@@ -258,7 +258,7 @@ async function feed(deployed) {
 // ---------- wallet check: four checks read from the chain, shown one by one, then a verdict
 function watch() {
   const form = $("#watch-form"), input = $("#watch-in"), scan = $("#scan"), seal = $("#seal"), say = $("#check-say");
-  const alertBtn = $("#alert-btn"), explorer = $("#check-explorer");
+  const alertBtn = $("#alert-btn"), explorer = $("#check-explorer"), feedLink = $("#check-feed");
   const pause = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
   input.value = localStorage.getItem("twinlatch.watch") || "";
   let current = null, busy = false;
@@ -304,7 +304,7 @@ function watch() {
     e.preventDefault();
     if (busy) return;
     const a = input.value.trim();
-    scan.innerHTML = ""; seal.className = "seal"; seal.textContent = ""; explorer.hidden = true; $("#check-legend").hidden = true; current = null; syncAlert();
+    scan.innerHTML = ""; seal.className = "seal"; seal.textContent = ""; explorer.hidden = true; feedLink.hidden = true; $("#check-legend").hidden = true; current = null; syncAlert();
     if (!ADDR.test(a)) { say.textContent = "That is not an address (0x + 40 hex characters)."; scan.innerHTML = `<li class="idle">Paste a full address, for example from your wallet's account menu.</li>`; return; }
     busy = true; form.querySelector("button").disabled = true;
     localStorage.setItem("twinlatch.watch", a);
@@ -319,6 +319,7 @@ function watch() {
       await step("Twinlatch vault account", async () => !v.exists ? ["mid", "none yet"] : p && !p.expired ? ["no", `plan pending · ${dur(p.secondsLeft)} lock left`] : ["ok", `${v.status} · ${v.valueUsd != null ? usd(v.valueUsd) : "value —"} · nonce ${v.nonce}`]);
       current = a; syncAlert();
       if (w.explorer) { explorer.href = w.explorer; explorer.hidden = false; }
+      feedLink.href = `/api/feed/${a}`; feedLink.hidden = false;
       if (w.kind === "delegated") verdict("bad", "DELEGATED", `<b>This wallet has handed its code to ${esc(short(w.delegate))}.</b> If you did not switch on a smart-account feature yourself, treat this key as stolen: sweeper bots use exactly this to empty every deposit within seconds. Do not send more funds to it.`);
       else if (w.kind === "contract") verdict("mid", "CONTRACT", w.isVaultContract ? "That is the Twinlatch vault contract itself." : "This address holds contract code, so it is not a personal wallet. Paste the address your wallet app shows.");
       else if (p && !p.expired) verdict("bad", "PLAN PENDING", `A withdrawal plan is pinned on this vault account (announced ${esc(utc(p.announcedTs))}). If it was not you, someone has the wallet <em>and</em> the secret: switch alerts on and watch the explorer.`);
@@ -360,6 +361,7 @@ async function main() {
   if (cfg.vault) {
     $("#rb-vault").innerHTML = `<a class="mono" href="${esc((cfg.explorer || "") + "/address/" + cfg.vault)}" target="_blank" rel="noopener">${esc(short(cfg.vault))}</a>`;
     $("#f-vault").innerHTML = `<button class="copy" data-copy="${esc(cfg.vault)}">${esc(cfg.vault)}</button>`;
+    if (cfg.chainId === 4663) $("#f-repo").innerHTML = `<a href="https://repo.sourcify.dev/4663/${esc(cfg.vault)}" rel="noopener" target="_blank">Verified source (Sourcify)</a>`;
   }
   const s = await stats();
   const gas = await ethPrice();

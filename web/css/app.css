@@ -151,3 +151,26 @@ header.top .who .net.bad { border-color: var(--red); color: var(--red); }
 @media (max-width: 480px) { .hide-xs { display: none; } }
 .show-xs { display: none; } @media (max-width: 480px) { .show-xs { display: inline; } }
 .btn .hide-xs { display: inline; } @media (max-width: 480px) { .btn .hide-xs { display: none; } }
+
+/* paper backup + paste */
+.linkish { background: none; border: 0; padding: 8px 0; min-height: 32px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; transition: color .15s; }
+.linkish:hover, .linkish:focus-visible { color: var(--red); }
+.ck-actions { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 4px; }
+#paste-text { width: 100%; min-height: 140px; padding: 10px; border: 1px solid var(--ink); background: #fbfaf7; font: 12px/1.5 var(--mono); resize: vertical; word-break: break-all; }
+#paste-text:focus { outline: 2px solid var(--red); outline-offset: 2px; }
+#paper { display: none; }
+@media print {
+  html.printing body > :not(#paper) { display: none !important; }
+  html.printing #paper { display: block; }
+  html.printing, html.printing body { background: #fff !important; }
+  .paper-sheet { color: #000; font: 12px/1.45 var(--body); max-width: 180mm; margin: 0 auto; }
+  .paper-sheet header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 14px; font: 700 18px var(--display); }
+  .paper-sheet header span { font: 11px var(--mono); align-self: end; }
+  .paper-main { display: grid; grid-template-columns: 70mm 1fr; gap: 8mm; align-items: start; }
+  .paper-qr svg { width: 70mm; height: 70mm; display: block; }
+  .paper-sheet dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .paper-sheet dt { font-weight: 700; }
+  .paper-sheet dd { margin: 0; overflow-wrap: anywhere; }
+  .paper-warn { margin: 14px 0 6px; font-weight: 700; }
+  .paper-text { white-space: pre-wrap; word-break: break-all; font: 8.5px/1.35 var(--mono); border: 1px solid #000; padding: 6px; }
+}

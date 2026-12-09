@@ -25,7 +25,9 @@ interface IERC20Min {
 ///      plan hash. A link proves knowledge of the secret, and every link works once only, so a thief who holds
 ///      the wallet and reads old links from the chain still cannot announce or freeze the account.
 ///      The announcement must match a seal posted at an EARLIER timestamp. A thief who copies the link from a
-///      pending announce has no earlier seal for it, so he cannot front-run the depositor and freeze the account.
+///      pending announce has no earlier seal for it, so he cannot front-run the depositor and freeze the account;
+///      and if he drops the depositor's announce (same wallet, same nonce) and announces his own plan with the
+///      copied link, the depositor announces again: a plan with an older seal replaces the live one.
 ///      A live announcement cannot be replaced for ANNOUNCE_TTL, and can only be executed during the first
 ///      EXECUTE_WINDOW of it. The hour in between, when neither works, means a secret revealed for an old plan can
 ///      never race a fresh announcement.
@@ -55,6 +57,7 @@ contract TwinlatchVault {
     struct Announcement {
         bytes32 intent;
         uint64 timestamp;
+        uint64 sealedAt; // when this plan's seal was posted: an older seal for the same link may replace the plan
     }
 
     mapping(address depositor => bytes32) public commitments;
@@ -192,18 +195,24 @@ contract TwinlatchVault {
         bytes32 current = commitments[depositor];
         if (current == bytes32(0)) revert NoCommitment();
         uint256 nonce = nonces[depositor];
-        bytes32 hashed = keccak256(abi.encode(link));
-        bytes32 prev = lastLink[depositor];
-        if (prev == bytes32(0) ? commitmentOf(hashed, depositor, nonce) != current : hashed != prev) revert WrongLink();
         uint256 sealTime = sealedAt[sealOf(depositor, link, intent)];
         if (sealTime == 0 || sealTime >= block.timestamp) revert NotSealed();
 
         Announcement memory cur = announcements[depositor];
-        if (cur.intent != bytes32(0) && block.timestamp < uint256(cur.timestamp) + ANNOUNCE_TTL) {
-            revert AnnouncementPending(uint256(cur.timestamp) + ANNOUNCE_TTL);
+        bytes32 prev = lastLink[depositor];
+        bool live = cur.intent != bytes32(0) && block.timestamp < uint256(cur.timestamp) + ANNOUNCE_TTL;
+        if (live && link == prev) {
+            // The live plan's own link, announced again. Whoever copied the link from a pending announce (a key
+            // thief who dropped or replaced the depositor's transaction) sealed only after seeing it, so the
+            // depositor's seal is always older: a strictly older seal takes the place of the live plan.
+            if (sealTime >= cur.sealedAt) revert AnnouncementPending(uint256(cur.timestamp) + ANNOUNCE_TTL);
+        } else {
+            bytes32 hashed = keccak256(abi.encode(link));
+            if (prev == bytes32(0) ? commitmentOf(hashed, depositor, nonce) != current : hashed != prev) revert WrongLink();
+            if (live) revert AnnouncementPending(uint256(cur.timestamp) + ANNOUNCE_TTL);
+            lastLink[depositor] = link;
         }
-        lastLink[depositor] = link;
-        announcements[depositor] = Announcement(intent, uint64(block.timestamp));
+        announcements[depositor] = Announcement(intent, uint64(block.timestamp), uint64(sealTime));
         emit Announced(depositor, intent, nonce, link, block.timestamp + ANNOUNCE_TTL);
     }
 

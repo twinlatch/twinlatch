@@ -7,7 +7,9 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createPublicClient, http, parseEther } from "viem";
+import { createPublicClient, createWalletClient, http, parseEther, defineChain } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { writeFileSync, readFileSync } from "node:fs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cli = path.join(here, "..", "bin", "twinlatch.mjs");
@@ -88,4 +90,61 @@ test("help and bad input", () => {
   assert.equal(spawnSync(process.execPath, [cli], { encoding: "utf8" }).status, 0);
   assert.equal(run(["nope"]).code, 1);
   assert.match(run(["withdraw", "--record", latest(), "--to", "0x123", "--amount", "1"]).out, /--to <address> is required/);
+});
+
+test("resume takes the plan back when a key thief pinned his own plan on the same link", async () => {
+  const { openRecord, planMove, makeRecord, recordFileName, sealOf, vaultAbi, NATIVE } = await import(pathToFileURL(path.join(here, "..", "src", "index.mjs")).href);
+  const chainId = await pc.getChainId();
+  const chain = defineChain({ id: chainId, name: "local", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
+  const key = createWalletClient({ chain, transport: http(RPC), account: privateKeyToAccount(OWNER.key) }); // the owner, and the thief: same key
+  const other = createWalletClient({ chain, transport: http(RPC), account: privateKeyToAccount(PAYER.key) });
+  const tick = async () => { await pc.request({ method: "evm_increaseTime", params: [3] }); await pc.request({ method: "evm_mine", params: [] }); };
+  const wait = (hash) => pc.waitForTransactionReceipt({ hash });
+
+  const rec = JSON.parse(readFileSync(latest(), "utf8"));
+  const inner = await openRecord(rec, PW);
+  const [, nonce, , , link] = await pc.readContract({ address: vault, abi: vaultAbi, functionName: "accountOf", args: [OWNER.addr] });
+  const plan = planMove({ secret: inner.secret, depositor: OWNER.addr, nonce, vault, chainId, recipient: TO, amount: parseEther("0.01"), lastLink: link });
+  // the owner writes the next record and seals first ...
+  const pending = { secret: inner.secret, asset: NATIVE, recipient: TO, amount: plan.execute.amount.toString(), next: plan.execute.next, nonce: Number(nonce) };
+  const next = await makeRecord({ secret: plan.nextSecret, depositor: OWNER.addr, nonce: plan.nextNonce, vault, chainId, password: PW, pending, note: "after withdrawal" });
+  const file = path.join(out, recordFileName(next));
+  writeFileSync(file, JSON.stringify(next, null, 2));
+  await wait(await key.writeContract({ address: vault, abi: vaultAbi, functionName: "seal", args: [plan.announce.seal] }));
+  await tick();
+  // ... the thief drops her announce (same key) and pins junk on the link he read from it
+  const junk = "0x" + "66".repeat(32);
+  await wait(await other.writeContract({ address: vault, abi: vaultAbi, functionName: "seal", args: [sealOf({ depositor: OWNER.addr, link: plan.announce.link, intent: junk })] }));
+  await tick();
+  await wait(await key.writeContract({ address: vault, abi: vaultAbi, functionName: "announce", args: [plan.announce.link, junk] }));
+  assert.equal((await pc.readContract({ address: vault, abi: vaultAbi, functionName: "accountOf", args: [OWNER.addr] }))[2], junk);
+
+  const b0 = await bal(TO);
+  const r = run(["resume", "--record", file]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /your seal is older/);
+  assert.equal(await bal(TO) - b0, parseEther("0.01"));
+  assert.equal(await pc.readContract({ address: vault, abi: vaultAbi, functionName: "nonces", args: [OWNER.addr] }), nonce + 1n);
+});
+
+test("--print: no depositor key, prints seal + announce; the wallet sends them, resume executes", async () => {
+  const { vaultAbi } = await import(pathToFileURL(path.join(here, "..", "src", "index.mjs")).href);
+  const chainId = await pc.getChainId();
+  const chain = defineChain({ id: chainId, name: "local", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
+  const hw = createWalletClient({ chain, transport: http(RPC), account: privateKeyToAccount(OWNER.key) }); // stands in for the hardware wallet
+  const before = records().length;
+  const r = run(["withdraw", "--record", latest(), "--to", TO, "--amount", "0.02", "--print"], { TWINLATCH_KEY: "" });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(records().length, before + 1, "the next record is written first");
+  const data = [...r.out.matchAll(/data:\s+(0x[0-9a-f]+)/g)].map((m) => m[1]);
+  assert.equal(data.length, 2);
+  const wait = (hash) => pc.waitForTransactionReceipt({ hash });
+  await wait(await hw.sendTransaction({ to: vault, data: data[0] }));
+  await pc.request({ method: "evm_increaseTime", params: [2] }); await pc.request({ method: "evm_mine", params: [] });
+  await wait(await hw.sendTransaction({ to: vault, data: data[1] }));
+  const b0 = await bal(TO);
+  const fin = run(["resume", "--record", latest()], { TWINLATCH_KEY: "", TWINLATCH_PAYER_KEY: PAYER.key });
+  assert.equal(fin.code, 0, fin.out);
+  assert.equal(await bal(TO) - b0, parseEther("0.02"));
+  assert.equal(/secret/i.test(r.out.split("data:")[1] ?? ""), false);
 });

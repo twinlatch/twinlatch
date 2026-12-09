@@ -227,13 +227,14 @@ nonce += 1 ; C = C_next ; transfer</span></span>
       <div class="check-actions">
         <button class="btn small" type="button" id="alert-btn" hidden>Alert me about this address</button>
         <a class="btn small ghost" id="check-explorer" hidden target="_blank" rel="noopener">Explorer ↗</a>
+        <a class="btn small ghost" id="check-feed" hidden target="_blank" rel="noopener" title="Paste into any feed reader or RSS-to-email service: alerts even with this tab closed">RSS feed ↗</a>
       </div>
     </div>
   </div>
   <div class="alerts reveal" id="alerts" hidden>
     <span class="kicker">Alerts in this browser</span>
     <ul id="alert-list"></ul>
-    <p class="fine">You get a notification when one of these addresses deposits, announces a plan or withdraws, while a Twinlatch tab is open. The list stays in this browser; nothing is sent anywhere.</p>
+    <p class="fine">You get a notification when one of these addresses deposits, announces a plan or withdraws, while a Twinlatch tab is open. The list stays in this browser; nothing is sent anywhere. For alerts with the tab closed, use the <b>RSS feed</b> button: put its link in any feed reader, or an RSS-to-email service to get an email.</p>
   </div>
 </section>
 
@@ -272,6 +273,7 @@ nonce += 1 ; C = C_next ; transfer</span></span>
     </div>
     <div class="faq">
       <details><summary>Who holds my funds?</summary><p>The contract. It has no owner, no admin, no upgrade path and no fee switch. Only the depositor, with both keys, can move a balance.</p></details>
+      <details><summary>Can I check the code myself?</summary><p>Yes. The contract source is verified (exact match) on Sourcify, so the code you read is the code that runs: see the <b>Verified source</b> link at the bottom of the page. It has no owner and cannot be upgraded, so nobody can change it later. It has not had an external audit yet: start with small amounts. Found a problem? See /.well-known/security.txt.</p></details>
       <details><summary>What is the record file?</summary><p>A small JSON file with your current secret, encrypted in your browser with your password (scrypt + AES-256-GCM, so each password guess costs 128 MB of memory). After every withdrawal you get a new one; the old secret is dead. Keep a copy somewhere other than the laptop you trade on.</p></details>
       <details><summary>Why three transactions to withdraw?</summary><p>The seal goes first: a hash that hides your plan, so someone holding your wallet cannot copy your announcement and jump ahead of it. The announcement then pins the plan (asset, amount, recipient, next secret) before the secret is revealed. If someone watched your reveal they could not redirect it: the plan is already fixed and cannot be replaced for 24 hours. All three together cost a few cents of gas.</p></details>
       <details><summary>Can I send to any address?</summary><p>Yes. Recipient and amount are chosen at withdrawal time, not at deposit time, and one secret covers every asset in the account.</p></details>
@@ -289,12 +291,12 @@ nonce += 1 ; C = C_next ; transfer</span></span>
   <div class="end-grid">
     <div><h4>Contract</h4><p class="mono" id="f-vault" style="margin:0;word-break:break-all">Not deployed yet</p></div>
     <div><h4>Use</h4><ul><li><a href="/app/">Open the vault</a></li><li><a href="#heist">Heist test</a></li><li><a href="#live">Live activity</a></li></ul></div>
-    <div><h4>Verify</h4><ul><li><a href="/api/stats">Raw stats (JSON)</a></li><li><a href="/api/config">Chain config (JSON)</a></li><li><span id="f-repo">Source: coming with launch</span></li></ul></div>
-    <div><h4>Network</h4><ul><li>Robinhood Chain · 4663</li><li><a href="https://robinhoodchain.blockscout.com" rel="noopener" target="_blank">Explorer</a></li></ul></div>
+    <div><h4>Verify</h4><ul><li><a href="/api/stats">Raw stats (JSON)</a></li><li><a href="/api/config">Chain config (JSON)</a></li><li><span id="f-repo">Verified source: after deploy</span></li><li><a href="https://www.npmjs.com/package/twinlatch" rel="noopener" target="_blank">CLI on npm</a></li></ul></div>
+    <div><h4>Network</h4><ul><li>Robinhood Chain · 4663</li><li><a href="https://x.com/twinlatchvault" rel="noopener" target="_blank">X · @twinlatchvault</a></li><li><a href="https://robinhoodchain.blockscout.com" rel="noopener" target="_blank">Explorer</a></li></ul></div>
   </div>
   <p class="disclaimer">Experimental software, not externally audited. No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
 </footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/landing.js?v=12"></script>
+<script type="module" src="/dist/landing.js?v=13"></script>
 </body>
 </html>

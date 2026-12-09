@@ -33,7 +33,10 @@ export function makeApi(ctx) {
   function assetView(address, amount) {
     const m = assetRow(address);
     const u = units(amount, m.decimals);
+    // stock tokens keep balanceOf in raw tokens; wallets show raw x the dividend multiplier as "shares"
+    const mult = assets.stocks?.get(String(address).toLowerCase())?.multiplier;
     return { address, symbol: m.symbol, name: m.name ?? null, logo: m.logo, decimals: m.decimals, kind: m.kind ?? null, amount, units: r(u, 10),
+      shares: u != null && mult && Math.abs(mult - 1) > 1e-9 ? r(u * mult, 10) : null,
       priceUsd: r(m.usd), valueUsd: u != null && m.usd != null ? r(u * m.usd, 8) : null };
   }
 
@@ -94,6 +97,31 @@ export function makeApi(ctx) {
     if (m) { const b = Number(m[1]), li = m[2] == null ? 0 : Number(m[2]); where.push("(block < ? OR (block = ? AND li < ?))"); args.push(b, b, li); }
     const rows = q(`SELECT * FROM events WHERE ${where.join(" AND ")} ORDER BY block DESC, li DESC LIMIT ?`).all(...args, limit);
     return { body: { items: rows.map(eventView), next: rows.length === limit ? `${rows.at(-1).block}:${rows.at(-1).li}` : null } };
+  }
+
+  // Atom feed of one address's vault events, for any feed reader or RSS-to-email service: alerts without an open tab.
+  const xml = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+  const shortA = (a) => a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "";
+  function feed(addr) {
+    const a = addr.toLowerCase();
+    const rows = q("SELECT * FROM events WHERE kind != 'CommitmentSet' AND (depositor = ? OR (kind = 'Parked' AND recipient = ?)) ORDER BY block DESC, li DESC LIMIT 40").all(a, a);
+    const site = String(config.siteUrl || "https://twinlatch.cloud").replace(/\/+$/, "");
+    const entry = (e) => {
+      const v = eventView(e), amt = v.units != null ? `${v.units} ${v.symbol ?? ""}`.trim() : "";
+      const [title, text] =
+        e.kind === "Deposited" ? [`Deposit: ${amt}`, `${amt} went into the vault account of ${addr}.`]
+        : e.kind === "Announced" ? ["Withdrawal plan announced", `A plan was announced on the vault account of ${addr}. If you did not do this, someone holds your wallet AND a copy of your record: open the app now and change the secret (Withdraw, then "Change secret").`]
+        : e.kind === "Executed" ? (e.amount === "0" ? ["Secret changed", "The account moved to a new secret. No funds moved."] : [`Withdrawal: ${amt} to ${shortA(v.recipient)}`, `${amt} left the vault for ${v.recipient}.`])
+        : e.kind === "Parked" ? [`Parked: ${amt}`, `A transfer to ${v.recipient} was refused and is parked in the vault: claim it in the app.`]
+        : e.kind === "Claimed" ? [`Claimed: ${amt}`, `Parked funds were claimed.`]
+        : [e.kind, e.kind];
+      const when = new Date((e.ts || 0) * 1000).toISOString();
+      return `<entry><id>tag:twinlatch,2026:${xml(e.tx)}:${e.li}</id><title>${xml(title)}</title><updated>${when}</updated><link href="${xml(v.explorerTx || site + "/app/")}"/><content type="text">${xml(text)}</content></entry>`;
+    };
+    const updated = new Date(((rows[0]?.ts) || Math.floor(Date.now() / 1000)) * 1000).toISOString();
+    return `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><id>tag:twinlatch,2026:feed:${a}</id><title>Twinlatch alerts for ${xml(shortA(addr))}</title><updated>${updated}</updated><link rel="self" href="${xml(site)}/api/feed/${a}"/><link href="${xml(site)}/app/"/><author><name>Twinlatch</name></author>${rows.map(entry).join("")}</feed>
+`;
   }
 
   // Wallet check: is this address an ordinary wallet, a contract, or a wallet that has delegated its code
@@ -319,6 +347,11 @@ export function makeApi(ctx) {
         if ((m = /^\/api\/wallet\/(0x[0-9a-fA-F]{40})$/.exec(path))) {
           if (limited(ip, "wallet", 30)) return send(req, res, 429, { error: "slow down" }, { "retry-after": "60" });
           try { return send(req, res, 200, await walletCheck(m[1])); } catch { return send(req, res, 503, { error: "chain not reachable right now" }); }
+        }
+        if ((m = /^\/api\/feed\/(0x[0-9a-fA-F]{40})(?:\.xml)?$/.exec(path))) {
+          const body = feed(m[1]);
+          res.writeHead(200, { "content-type": "application/atom+xml; charset=utf-8", "cache-control": "public, max-age=60", "access-control-allow-origin": "*", ...SEC });
+          return res.end(body);
         }
         if ((m = /^\/api\/token\/(0x[0-9a-fA-F]{40})$/.exec(path))) {
           if (limited(ip, "token", 10)) return send(req, res, 429, { error: "slow down" }, { "retry-after": "60" });

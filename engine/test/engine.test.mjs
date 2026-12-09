@@ -190,3 +190,19 @@ test("public endpoints leak no internals", async () => {
   assert.equal("lastError" in h, false);
   assert.equal((await get("/api/config")).body.rpcUrl, "https://public.example");
 });
+
+test("alert feed: Atom per address, escaped, only that address", async () => {
+  const { body } = await get("/api/activity?kind=Deposited&limit=1");
+  const who = body.items[0].depositor;
+  const r = await fetch(`${base}/api/feed/${who}`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-type"), /atom\+xml/);
+  const x = await r.text();
+  assert.match(x, /^<\?xml/);
+  assert.match(x, /<entry>/);
+  assert.match(x, /Deposit: /);
+  assert.equal(/<script/i.test(x), false);
+  const empty = await (await fetch(`${base}/api/feed/0x0000000000000000000000000000000000000001`)).text();
+  assert.equal(/<entry>/.test(empty), false);
+  assert.equal((await fetch(`${base}/api/feed/not-an-address`)).status, 404);
+});

@@ -14,6 +14,7 @@
     "@fontsource/newsreader": "^5.3.1",
     "@fontsource/stardos-stencil": "^5.3.1",
     "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4",
     "twinlatch": "file:../sdk",
     "viem": "^2.58.10"
   }

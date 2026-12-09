@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/site.css?v=23">
-<link rel="stylesheet" href="/css/app.css?v=13">
+<link rel="stylesheet" href="/css/app.css?v=14">
 </head>
 <body class="app">
 <div class="ribbon" role="status">
@@ -119,6 +119,7 @@
         <div class="field">
           <label for="wd-file">Record file</label>
           <label class="drop" id="wd-drop"><input id="wd-file" type="file" accept="application/json,.json"><span id="wd-file-name">Drop your latest record here, or click to choose</span></label>
+          <button class="linkish" type="button" id="wd-paste">or paste record text (from a paper backup)</button>
         </div>
         <div class="field" id="wd-pw-field" hidden>
           <label for="wd-pw">Record password</label>
@@ -180,6 +181,7 @@
     <div class="grid2">
       <form id="ck-form" class="form" novalidate>
         <label class="drop"><input id="ck-file" type="file" accept="application/json,.json"><span id="ck-file-name">Drop any record file to check it against the chain (no password needed)</span></label>
+        <div class="ck-actions"><button class="linkish" type="button" id="ck-paste">or paste record text</button><button class="btn small ghost" type="button" id="ck-print" hidden>Print paper backup</button></div>
         <div id="ck-out" class="ck-out" aria-live="polite"></div>
       </form>
       <aside class="explain">
@@ -199,11 +201,19 @@
   <h2 id="save-h">Save this record first</h2>
   <p id="save-p">Without it, this deposit cannot be withdrawn. Nobody can recover it for you.</p>
   <p class="mono small" id="save-name"></p>
-  <div class="dlg-row"><button class="btn ghost" id="save-again" type="button">Download again</button></div>
+  <div class="dlg-row"><button class="btn ghost" id="save-again" type="button">Download again</button><button class="btn ghost" id="save-print" type="button">Print paper backup</button></div>
   <p class="dlg-step"><b>Prove it saved.</b> Pick the file you just downloaded. It is opened here with your password, so a typo is caught now, not when it is too late.</p>
   <label class="drop small-drop" id="save-drop"><input id="save-file" type="file" accept="application/json,.json"><span id="save-check">Choose the saved file</span></label>
   <label class="check"><input type="checkbox" id="save-ok2"> I will keep a second copy off this computer.</label>
   <div class="dlg-row"><button class="btn ghost" id="save-cancel" type="button">Cancel</button><button class="btn red" id="save-go" type="button" disabled>Continue</button></div>
+</dialog>
+
+<dialog id="paste-dlg" class="dlg" aria-labelledby="paste-h">
+  <h2 id="paste-h">Paste record text</h2>
+  <p>Scan the QR on your paper backup with a phone camera, copy the text it shows, and paste it here. It stays in this browser.</p>
+  <label class="sr" for="paste-text">Record text</label>
+  <textarea id="paste-text" rows="7" spellcheck="false" autocomplete="off" placeholder='{"v":…}'></textarea>
+  <div class="dlg-row"><button class="btn ghost" id="paste-cancel" type="button">Cancel</button><button class="btn red" id="paste-go" type="button">Use this record</button></div>
 </dialog>
 
 <dialog id="wallet-dlg" class="dlg" aria-labelledby="wallet-h">
@@ -214,6 +224,6 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/app.js?v=16"></script>
+<script type="module" src="/dist/app.js?v=17"></script>
 </body>
 </html>
