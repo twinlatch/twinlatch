@@ -1,5 +1,5 @@
 import { $, $$, api, usd, amt, ago, dur, utc, short, esc, reveals, setText, countTo, canvasCtx, copyButtons, reduced, toast, INK, RED, INK3 } from "./shared.mjs";
-import { vaultArt, guilloche } from "./vaultart.mjs";
+import { blobs } from "./blobs.mjs";
 import { heist } from "./heist.mjs";
 import { compare } from "./compare.mjs";
 import * as alerts from "./alerts.mjs";
@@ -78,28 +78,28 @@ function how() {
     const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38;
     const t = reduced() ? 1 : Math.min(1, (now - t0) / 900);
     g.lineWidth = 1;
-    for (let i = 1; i <= 3; i++) { g.strokeStyle = "rgba(21,18,15,.2)"; g.beginPath(); g.arc(cx, cy, (R * i) / 3, 0, Math.PI * 2); g.stroke(); }
+    for (let i = 1; i <= 3; i++) { g.strokeStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.arc(cx, cy, (R * i) / 3, 0, Math.PI * 2); g.stroke(); }
     const pts = [0, 1, 2].map((i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; });
     // arcs between steps, the active one drawn progressively in red
     for (let i = 0; i < 3; i++) {
       const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 3, a1 = a0 + (2 * Math.PI) / 3;
-      g.strokeStyle = i === step ? RED : "rgba(21,18,15,.35)"; g.lineWidth = i === step ? 2.5 : 1;
+      g.strokeStyle = i === step ? RED : "rgba(255,255,255,.22)"; g.lineWidth = i === step ? 2.5 : 1;
       g.beginPath(); g.arc(cx, cy, R, a0, i === step ? a0 + (a1 - a0) * t : a1); g.stroke();
     }
     g.lineWidth = 1;
     const labels = ["I deposit", "II announce", "III execute"];
     pts.forEach(([x, y], i) => {
-      g.fillStyle = i === step ? RED : "#efebe3"; g.strokeStyle = i === step ? RED : INK;
+      g.fillStyle = i === step ? RED : "#050507"; g.strokeStyle = i === step ? RED : INK;
       g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.fillStyle = i === step ? "#fff4f0" : INK; g.font = "700 18px Stencil, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = i === step ? "#160904" : INK; g.font = "500 18px Jost, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       g.fillText(["I", "II", "III"][i], x, y + 1);
       g.fillStyle = INK; g.font = "13px Mono, monospace";
       g.fillText(labels[i].split(" ")[1], x, y + (i === 0 ? -38 : 40));
     });
     // centre shows what is on chain at this step
     const centre = [["C", "commitment"], ["I", "plan pinned"], ["s", "revealed once"]][step];
-    g.fillStyle = INK; g.font = "700 64px Stencil, serif"; g.fillText(centre[0], cx, cy - 6);
-    g.fillStyle = INK3; g.font = "italic 15px News, serif"; g.fillText(centre[1], cx, cy + 34);
+    g.fillStyle = INK; g.font = "300 64px Jost, sans-serif"; g.fillText(centre[0], cx, cy - 6);
+    g.fillStyle = INK3; g.font = "15px Jost, sans-serif"; g.fillText(centre[1], cx, cy + 34);
     // moving token along the active arc
     if (!reduced()) {
       const a = -Math.PI / 2 + (step * 2 * Math.PI) / 3 + ((2 * Math.PI) / 3) * (((now - t0) / 2400) % 1);
@@ -170,17 +170,17 @@ async function series(first) {
     const pts = data.points, max = Math.max(1, ...pts.map((p) => p.valueUsd || 0));
     const pad = { l: 0, r: 0, t: 10, b: 24 };
     const X = (i) => pad.l + (i / pts.length) * (w - pad.l - pad.r), Y = (v) => pad.t + (1 - v / max) * (h - pad.t - pad.b);
-    g.strokeStyle = "rgba(21,18,15,.12)"; g.lineWidth = 1;
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
     for (let i = 0; i <= 4; i++) { const y = pad.t + (i / 4) * (h - pad.t - pad.b); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     if (!pts.some((p) => p.valueUsd > 0)) {
-      g.fillStyle = INK3; g.font = "italic 16px News, serif"; g.textAlign = "center"; g.fillText("Nothing locked right now", w / 2, h / 2); g.textAlign = "start"; return;
+      g.fillStyle = INK3; g.font = "16px Jost, sans-serif"; g.textAlign = "center"; g.fillText("Nothing locked right now", w / 2, h / 2); g.textAlign = "start"; return;
     }
     // stepped area, hairline hatching
     g.beginPath(); g.moveTo(X(0), Y(0));
     pts.forEach((p, i) => { g.lineTo(X(i), Y(p.valueUsd || 0)); g.lineTo(X(i + 1), Y(p.valueUsd || 0)); });
     g.lineTo(X(pts.length), Y(0)); g.closePath();
     g.save(); g.clip();
-    g.strokeStyle = "rgba(168,16,44,.45)";
+    g.strokeStyle = "rgba(255,106,43,.45)";
     for (let x = -h; x < w; x += 5) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
     g.restore();
     g.strokeStyle = RED; g.lineWidth = 2; g.beginPath();
@@ -357,8 +357,9 @@ function cost(gas) {
 
 async function main() {
   menu(); typeFx(); reveals(); copyButtons(); fx(); texture();
-  guilloche($("#note-panel"), "No. TL-0001 · SERIES A");
-  vaultArt($("#vault-art"));
+  blobs($("#blobs"), { layout: "hero" });
+  blobs($("#cost-blob"), { layout: "card" });
+  blobs($("#end-blob"), { layout: "card" });
   how(); compare(); faqSearch();
   try { cfg = await api("/api/config"); } catch {}
   heist(cfg.vault);

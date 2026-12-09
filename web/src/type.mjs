@@ -4,7 +4,7 @@ import { $, $$, reduced } from "./shared.mjs";
 
 // Wrap every letter of el's text nodes in <span class="ch">, words in <span class="w"> (no breaks inside a word).
 function split(el) {
-  el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+  if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
   let i = 0;
   const walk = (node) => {
     for (const n of [...node.childNodes]) {
@@ -67,7 +67,7 @@ function typeIn(el, delay) {
 
 export function typeFx() {
   if (reduced()) return;
-  const h1 = $("#h1"), kicker = $(".hero .kicker"), lede = $(".hero .lede");
+  const h1 = $("#h1"), kicker = $(".hero .side"), lede = $(".hero .lede");
   if (h1) {
     const chars = split(h1);
     setTimeout(() => {
@@ -79,7 +79,7 @@ export function typeFx() {
         h1.classList.toggle("snap", false); void h1.offsetWidth; h1.classList.toggle("snap", true);
       }, 7000);
     }, 250 + chars.length * 55 + 700);
-    magnet(h1, chars, 240, 18);
+    magnet(h1, chars, 260, 22);
   }
   if (kicker) typeIn(kicker, 150);
   for (const h of $$(".s-head h2")) magnet(h, split(h), 150, 12);

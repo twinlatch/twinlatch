@@ -100,4 +100,4 @@ export function canvasCtx(c) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { g, w, h };
 }
-export const INK = "#15120f", RED = "#a8102c", PAPER = "#efebe3", INK3 = "#6b655c";
+export const INK = "#f3f1ee", RED = "#ff6a2b", PAPER = "#050507", INK3 = "#85828f";

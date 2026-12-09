@@ -1,7 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Twinlatch mark">
-  <!-- one keyhole, two heads: the wallet (ink) and the secret (red) -->
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#efebe3" stroke="#15120f" stroke-width="3"/>
-  <circle cx="25" cy="25" r="11" fill="#15120f"/>
-  <path d="M23 31 H41 L45 53 H19 Z" fill="#15120f"/>
-  <circle cx="39" cy="25" r="11" fill="#a8102c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Twinlatch">
+  <defs>
+    <linearGradient id="tla" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc06b"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+    <linearGradient id="tlb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e8ff"/><stop offset=".45" stop-color="#4f72ff"/><stop offset="1" stop-color="#a65bff"/></linearGradient>
+    <filter id="tlg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <clipPath id="tlc"><rect x="26" y="8" width="12" height="20"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#06060a"/>
+  <g filter="url(#tlg)" opacity=".75">
+    <ellipse cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#tla)" stroke-width="4.5"/>
+    <ellipse cx="39.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#tlb)" stroke-width="4.5"/>
+  </g>
+  <ellipse class="lk-a" cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#tla)" stroke-width="4.5"/>
+  <ellipse class="lk-b" cx="39.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#tlb)" stroke-width="4.5"/>
+  <ellipse class="lk-a" cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#tla)" stroke-width="4.5" clip-path="url(#tlc)"/>
+  <path d="M17 22.5 A12.5 15 0 0 1 24 17.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+  <path d="M33 22.5 A12.5 15 0 0 1 39 17.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
 </svg>
