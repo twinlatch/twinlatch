@@ -21,7 +21,7 @@ Usage: twinlatch <command> [options]
   status <address>                 account on chain: nonce, pending plan, balances, parked funds
   check <record.json>              is this record current, used up, or a next-record with a plan pending
   open --amount <n> [--token <addr>]            first deposit: makes a secret + encrypted record
-  topup --amount <n> [--token <addr>]           add funds under the current commitment
+  topup --record <f> --amount <n> [--token <addr>]  add funds under the current commitment
   withdraw --record <f> --to <addr> --amount <n> [--token <addr>]
                                    step 1 + step 2; writes the next record first
   rotate --record <f>              change the secret, move nothing
@@ -127,6 +127,8 @@ async function send(ctx, wc, req) {
   const hash = await wc.writeContract({ ...request, gas: gas + gas / 5n });
   say(`  tx ${hash}`);
   const rc = await ctx.pc.waitForTransactionReceipt({ hash });
+  // viem follows a replaced transaction to the replacement's receipt: that one is not ours
+  if (rc.transactionHash?.toLowerCase() !== hash.toLowerCase()) throw new Error(`transaction ${hash} was replaced by ${rc.transactionHash} from the same wallet. If that was not you, the key is compromised: run again with TWINLATCH_PAYER_KEY set to a different wallet.`);
   if (rc.status !== "success") throw new Error(`transaction reverted: ${hash}`);
   return rc;
 }
@@ -173,6 +175,8 @@ async function finish(ctx, wc, depositor, p) {
   const now = Math.max(Number((await ctx.pc.getBlock()).timestamp), Math.floor(Date.now() / 1000));
   if (!canReveal(on.announcedAt, now)) throw new Error("this plan is too old to execute safely; nothing was revealed. Once it can be replaced (24 h after it was announced), announce again.");
   await send(ctx, wc, { address: ctx.vault, abi: vaultAbi, functionName: "execute", args: [depositor, p.asset, p.secret, p.recipient, BigInt(p.amount), p.next] });
+  const after = await ctx.pc.readContract({ address: ctx.vault, abi: vaultAbi, functionName: "nonces", args: [depositor] });
+  if (after <= on.nonce) throw new Error("execute landed but the account did not move on, and the secret is now public: run `resume` again at once, with TWINLATCH_PAYER_KEY set to a different wallet");
   say("done. From now on only the new record opens the vault.");
 }
 
@@ -301,6 +305,11 @@ const commands = {
     const { account, wc } = await signer(ctx);
     const on = await accountOf(ctx, account.address);
     if (on.commitment === ZERO32) throw new Error("no vault for this wallet yet: use open");
+    // only add funds under a commitment the user holds a record for: a thief with this key could have opened it first
+    if (!o.record) throw new Error("--record <your latest record.json> is required: it proves the vault's commitment is yours (no password needed)");
+    const rec = await loadRecord(o.record);
+    sameVault(ctx, rec, account.address);
+    if (rec.commitment !== on.commitment) throw new Error("this record's commitment is not the vault's current one: load your latest record. If you never opened this vault, do not top it up.");
     const a = await asset(ctx, o.token);
     const amount = amountOf(o, a);
     await confirm(o, `Add ${formatUnits(amount, a.decimals)} ${a.symbol}?`);

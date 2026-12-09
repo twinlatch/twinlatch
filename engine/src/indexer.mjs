@@ -1,6 +1,7 @@
 // Follows the vault's events from the chain and keeps accounts/balances in sync.
 // Every row in the database can be traced back to a (block, logIndex, tx) on chain.
-import { decodeEventLog } from "viem";
+import { decodeEventLog, keccak256, toHex } from "viem";
+const SEALED = keccak256(toHex("Sealed(bytes32)"));
 import { vaultAbi } from "twinlatch";
 import { tx, meta } from "./db.mjs";
 
@@ -116,6 +117,7 @@ export function makeIndexer({ db, rpc, config, bus, log = () => {} }) {
       logs.sort((a, b) => parseInt(a.blockNumber, 16) - parseInt(b.blockNumber, 16) || parseInt(a.logIndex, 16) - parseInt(b.logIndex, 16));
       const decoded = [];
       for (const l of logs) {
+        if (l.topics?.[0] === SEALED) continue; // seals are cheap and carry nothing to index: skip before any lookup
         let d;
         try { d = decode(l); } catch { continue; } // not one of ours
         const block = parseInt(l.blockNumber, 16);

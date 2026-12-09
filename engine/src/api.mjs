@@ -9,7 +9,7 @@ import { NATIVE } from "./assets.mjs";
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const KINDS = new Set(["Deposited", "Announced", "Executed", "CommitmentSet", "Parked", "Claimed"]);
 // Only these top-level paths are served from WEB_DIR; build tooling and node_modules never are.
-const PUBLIC = /^\/(index\.html|404\.html|robots\.txt|favicon\.ico|app\/(index\.html)?|dist\/[\w.-]+|css\/[\w.-]+|assets\/[\w./-]+)?$/;
+const PUBLIC = /^\/(index\.html|404\.html|robots\.txt|\.well-known\/security\.txt|favicon\.ico|app\/(index\.html)?|dist\/[\w.-]+|css\/[\w.-]+|assets\/[\w./-]+)?$/;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".json": "application/json",
   ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
@@ -337,6 +337,7 @@ export function makeApi(ctx) {
         }
         return send(req, res, 404, { error: "not found" });
       } catch (e) {
+        if (e?.busy) return send(req, res, 503, { error: "busy, try again in a moment" }, { "retry-after": "5" });
         log(`api ${path}: ${e.stack || e.message}`);
         return send(req, res, 500, { error: "internal error" });
       }

@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#efebe3">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/site.css?v=20">
+<link rel="stylesheet" href="/css/site.css?v=23">
 <link rel="stylesheet" href="/css/app.css?v=13">
 </head>
 <body class="app">
@@ -96,6 +96,7 @@
           <input id="dep-pw2" type="password" autocomplete="new-password" minlength="12">
           <p class="hint">This password is never sent anywhere. Lose both the file and the password, lose the funds.</p>
         </div>
+        <p class="hint addr-check bad" id="dep-own" hidden>This vault's current commitment was not made in this browser. Before adding funds, load your latest record under <b>Check a record</b> to confirm the vault is yours. A thief who had this wallet's key could have opened it first.</p>
         <div class="steps-ui" id="dep-steps"></div>
         <button class="btn red wide" id="dep-go" type="submit" disabled>Connect a wallet first</button>
       </form>
@@ -139,6 +140,9 @@
             <label for="wd-to">Send to</label>
             <input id="wd-to" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false">
             <p class="hint"><button type="button" class="copy" id="wd-self">Use my address</button></p>
+            <div class="recent" id="wd-recent" hidden></div>
+            <p class="hint addr-check" id="wd-to-check" aria-live="polite"></p>
+            <label class="tick" id="wd-ack-wrap" hidden><input type="checkbox" id="wd-ack"> I compared every character of this address with the real one</label>
           </div>
           <div class="field">
             <span class="label">After this move</span>
@@ -210,6 +214,6 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/app.js?v=14"></script>
+<script type="module" src="/dist/app.js?v=16"></script>
 </body>
 </html>

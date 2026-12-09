@@ -86,6 +86,71 @@ async function refresh() {
   loadHistory();
 }
 
+// ---- commitments this browser has seen in the user's own records: top-ups only go under one of these
+const ckKey = (a) => `twinlatch.commits.${String(a).toLowerCase()}`;
+const commits = (a) => { try { return JSON.parse(localStorage.getItem(ckKey(a)) || "[]"); } catch { return []; } };
+const knownCommit = (a, c) => !!a && commits(a).includes(c);
+function rememberCommit(a, c) { try { localStorage.setItem(ckKey(a), JSON.stringify([...new Set([c, ...commits(a)])].slice(0, 20))); } catch {} }
+
+// ---- destination check: saved addresses + look-alike (address poisoning) warning, all local
+const bookKey = () => `twinlatch.to.${S.me?.toLowerCase()}`;
+const book = () => { try { return JSON.parse(localStorage.getItem(bookKey()) || "[]").filter((x) => isAddress(x.a)); } catch { return []; } };
+function rememberTo(a) {
+  if (!S.me) return;
+  const b = book().filter((x) => x.a.toLowerCase() !== a.toLowerCase());
+  const old = book().find((x) => x.a.toLowerCase() === a.toLowerCase());
+  b.unshift({ a: getAddress(a), n: (old?.n || 0) + 1, t: Date.now() });
+  try { localStorage.setItem(bookKey(), JSON.stringify(b.slice(0, 12))); } catch {}
+}
+function addrCheck(to) {
+  const t = to.toLowerCase();
+  if (/^0x0{40}$/.test(t)) return { block: "Sending to the zero address burns the funds" };
+  if (S.cfg?.vault && t === S.cfg.vault.toLowerCase()) return { block: "That is the vault itself, not a wallet" };
+  const mine = S.me ? [{ a: S.me, own: true }] : [];
+  const all = [...mine, ...book()];
+  if (delegated.has(t)) return { risky: "delegated wallet (EIP-7702)" };
+  const same = all.find((x) => x.a.toLowerCase() === t);
+  if (same?.own) return { fresh: "Your connected wallet. If its key might be stolen, a thief can take the funds from there: send to a different wallet." };
+  if (same) return { ok: `Used before (${same.n}×).` };
+  const twin = all.find((x) => { const k = x.a.toLowerCase(); return k.slice(2, 6) === t.slice(2, 6) && k.slice(-4) === t.slice(-4); });
+  if (twin) return { risky: `Looks like ${short(twin.a)}${twin.own ? " (your wallet)" : ""} but is a different address. This is how address poisoning steals funds: check the middle characters.` };
+  return { fresh: "New address: you have not sent here from this browser before." };
+}
+const group = (a) => a.slice(2).match(/.{1,4}/g).join(" ");
+let codeSeq = 0;
+const delegated = new Set();
+async function addrHint() {
+  const el = $("#wd-to-check"), ack = $("#wd-ack-wrap"), to = $("#wd-to").value.trim();
+  el.className = "hint addr-check"; el.textContent = ""; ack.hidden = true;
+  if (S.mode === "rotate") return;
+  if (!isAddress(to)) {
+    if (isAddress(to, { strict: false })) { el.classList.add("bad"); el.textContent = "The capital letters do not match this address's checksum: one character is probably wrong. Copy it again from the source."; }
+    else if (to.length > 2) { el.classList.add("warn"); el.textContent = /^0x[0-9a-fA-F]*$/.test(to) ? `${42 - to.length > 0 ? 42 - to.length + " characters missing" : "too long"}: an address is 0x + 40 characters.` : "Not an address: use 0x followed by 40 hex characters."; }
+    return;
+  }
+  const c = addrCheck(to);
+  if (c.block) { el.classList.add("bad"); el.textContent = c.block; return; }
+  if (c.risky) { el.classList.add("bad"); el.textContent = c.risky; ack.hidden = false; }
+  else if (c.fresh) { el.classList.add("warn"); el.textContent = `${c.fresh} 0x ${group(getAddress(to))}`; }
+  else { el.classList.add("good"); el.textContent = c.ok; }
+  const seq = ++codeSeq;
+  try {
+    const code = await S.pub?.getCode({ address: getAddress(to) });
+    if (seq !== codeSeq) return;
+    if (code && code.toLowerCase().startsWith("0xef0100")) {
+      delegated.add(to.toLowerCase());
+      el.className = "hint addr-check bad";
+      el.textContent = `This wallet has delegated its code to ${short("0x" + code.slice(8, 48))} (EIP-7702). Sweeper bots use exactly this to drain whatever arrives: do not send here unless you set that delegation up yourself.`;
+      $("#wd-ack-wrap").hidden = false; wdButton();
+    } else if (code && code !== "0x") el.textContent += " It is a contract: if it refuses the transfer, the funds are parked in the vault for you to claim.";
+  } catch {}
+}
+function renderRecent() {
+  const box = $("#wd-recent"), b = book().filter((x) => x.a !== S.me).slice(0, 4);
+  box.hidden = !b.length || S.mode === "rotate";
+  box.innerHTML = b.map((x) => `<button type="button" class="chip mono" data-a="${x.a}" title="${x.a}">${short(x.a)}</button>`).join("");
+}
+
 const known = () => JSON.parse(localStorage.getItem(`twinlatch.intents.${S.me?.toLowerCase()}`) || "[]");
 const remember = (i) => localStorage.setItem(`twinlatch.intents.${S.me.toLowerCase()}`, JSON.stringify([...new Set([...known(), i])].slice(-50)));
 
@@ -186,6 +251,8 @@ async function send(req) {
   const gas = await S.pub.estimateContractGas({ account: S.me, ...req });
   const hash = await S.wallet.writeContract({ ...request, gas: gas + gas / 5n });
   const rc = await S.pub.waitForTransactionReceipt({ hash });
+  // viem follows a replaced transaction to the replacement's receipt: that is not ours, whatever its status
+  if (rc.transactionHash?.toLowerCase() !== hash.toLowerCase()) throw new Error(`transaction ${short(hash)} was replaced by another one from this wallet. If you did not do that, the wallet key may be compromised: finish with the CLI (twinlatch resume) using a different wallet to pay gas.`);
   if (rc.status !== "success") throw new Error("transaction reverted");
   return rc;
 }
@@ -271,11 +338,15 @@ function pwScore(p) { let s = 0; if (p.length >= MIN_PASSWORD) s++; if (p.length
 function depButton() {
   const b = $("#dep-go");
   if (!S.cfg?.vault) { b.disabled = true; b.textContent = "Vault not deployed yet"; return; }
+  $("#dep-own").hidden = true;
   if (!S.me) { b.disabled = false; b.textContent = "Connect wallet"; return; }
   if (!S.onchain) { b.disabled = true; b.textContent = "Switch network first"; return; }
   if (S.onchain.intent !== ZERO32 && S.onchain.commitment !== ZERO32) { /* deposits still fine during a pending plan */ }
   const a = S.depAsset, v = a && parseAmt($("#dep-amt").value, a.decimals);
   const first = S.onchain.commitment === ZERO32;
+  const mine = first || knownCommit(S.me, S.onchain.commitment);
+  $("#dep-own").hidden = mine;
+  if (!mine) { b.disabled = true; b.textContent = "Confirm this vault is yours first"; return; }
   $("#dep-usd").textContent = v && a.priceUsd != null ? `≈ ${usd(Number(formatUnits(v, a.decimals)) * a.priceUsd)}` : "≈ —";
   $("#dep-amt").setAttribute("aria-invalid", String(!!$("#dep-amt").value && !v));
   const pw = $("#dep-pw").value;
@@ -311,7 +382,11 @@ async function deposit(e) {
       if (!(await confirmSaved(rec, "Without this file and its password the deposit cannot be withdrawn. Nobody can recover it for you.", pw))) throw new Error("cancelled");
       if (S.me !== me) throw new Error("wallet changed: start again");
       commitment = rec.commitment;
-    } else commitment = (await readOnchain()).commitment;
+      rememberCommit(me, commitment);
+    } else {
+      commitment = (await readOnchain()).commitment;
+      if (!knownCommit(S.me, commitment)) throw new Error("this vault's commitment is not one of your records: load your latest record under Check a record first");
+    }
     ui.set(i++, "ok");
     if (!isNative) {
       ui.set(i, "run");
@@ -371,8 +446,9 @@ async function unlock() {
     S.opened = { ...inner, nonce: BigInt(r.nonce), password: $("#wd-pw").value };
     if (BigInt(r.nonce) === on.nonce && r.commitment === on.commitment) {
       toast("Record unlocked: it is your current one");
+      rememberCommit(S.me, r.commitment);
       $("#wd-plan").disabled = false;
-      if (!$("#wd-to").value) $("#wd-to").value = S.me;
+      renderRecent(); addrHint();
     } else if (inner.pending && BigInt(r.nonce) === on.nonce + 1n && inner.pending.nonce == on.nonce) {
       const p = inner.pending;
       const want = intentOf({ secret: p.secret, asset: p.asset, recipient: p.recipient, amount: p.amount, next: p.next, nonce: on.nonce, depositor: S.me, vault: S.cfg.vault, chainId: S.cfg.chainId });
@@ -425,7 +501,12 @@ function wdButton() {
   if (!rotate && !v) { b.disabled = true; b.textContent = "Enter an amount"; return; }
   if (v > BigInt(a.amount || 0)) { b.disabled = true; b.textContent = "More than the vault holds"; return; }
   const to = $("#wd-to").value.trim();
-  if (!rotate && !isAddress(to)) { b.disabled = true; b.textContent = "Enter a recipient address"; return; }
+  if (!rotate && !isAddress(to)) { b.disabled = true; b.textContent = isAddress(to, { strict: false }) ? "Typo in the address (checksum fails)" : "Enter a recipient address"; return; }
+  if (!rotate) {
+    const c = addrCheck(to);
+    if (c.block) { b.disabled = true; b.textContent = c.block; return; }
+    if (c.risky && !$("#wd-ack").checked) { b.disabled = true; b.textContent = "Check the look-alike address first"; return; }
+  }
   if (npw && passwordProblem(npw)) { b.disabled = true; b.textContent = `New password: ${passwordProblem(npw)}`; return; }
   if (npw && $("#wd-newpw2").value !== npw) { b.disabled = true; b.textContent = "New passwords do not match"; return; }
   if (S.onchain?.intent !== ZERO32 && S.onchain.announcedAt + ANNOUNCE_TTL > Date.now() / 1000) { b.disabled = true; b.textContent = "A plan is already pending"; return; }
@@ -452,6 +533,7 @@ async function withdraw(e) {
     const pending = { secret: S.opened.secret, asset: plan.execute.asset, recipient: plan.execute.recipient, amount: plan.execute.amount, next: plan.execute.next, nonce: Number(on.nonce) };
     const pw = $("#wd-newpw").value || S.opened.password;
     const nextRec = await makeRecord({ secret: plan.nextSecret, depositor: me, nonce: plan.nextNonce, vault: S.cfg.vault, chainId: S.cfg.chainId, password: pw, pending, note: rotate ? "after secret change" : "after withdrawal" });
+    rememberCommit(me, nextRec.commitment);
     if (!(await confirmSaved(nextRec, "This is your NEXT record. After step 2 your current secret stops working and only this file opens the vault.", pw))) throw new Error("cancelled");
     if (S.me !== me) throw new Error("wallet changed: start again");
     ui.set(i++, "ok");
@@ -510,7 +592,10 @@ async function runExecute(p, ui, i = 0) {
     if (!canReveal(on.announcedAt, Math.max(Number(latest.timestamp), Math.floor(Date.now() / 1000)))) throw new Error("this plan is too old to execute safely (the contract closes it 23 h after the announcement), so nothing was revealed. 24 h after the announcement you can announce a new plan: then withdraw again.");
     if (S.me !== me) throw new Error("wallet changed: start again");
     const rc = await send({ address: S.cfg.vault, abi: vaultAbi, functionName: "execute", args: [me, p.asset, p.secret, p.recipient, BigInt(p.amount), p.next] });
+    const after = await readOnchain();
+    if (after.nonce <= on.nonce) throw new Error("the execute transaction landed but the account did not move on: the secret is now public. Open the next record and finish with the CLI right away (twinlatch resume), paying gas from another wallet.");
     ui.set(i, "ok", txLink(rc.transactionHash));
+    if (BigInt(p.amount) > 0n) rememberTo(p.recipient);
     toast("Done. Use the new record from now on.", 6000);
     stamp($("#p-withdraw"), BigInt(p.amount) === 0n ? "ROTATED" : "SENT");
     resetWithdraw(true); $("#wd-amt").value = ""; $("#wd-newpw").value = ""; $("#wd-newpw2").value = ""; $("#wd-usd").textContent = "≈ —";
@@ -541,7 +626,7 @@ async function checkFile(file) {
     else {
       const acc = await api(`/api/account/${r.depositor}`);
       if (!acc.exists) lines.push(`<span class="badge red">no deposit from this address yet</span>`);
-      else if (acc.commitment === r.commitment && acc.nonce === r.nonce) lines.push(`<span class="badge ok">current: this record opens the vault</span>`);
+      else if (acc.commitment === r.commitment && acc.nonce === r.nonce) { rememberCommit(r.depositor, r.commitment); lines.push(`<span class="badge ok">current: this record opens the vault</span>`); depButton(); }
       else if (r.nonce < acc.nonce) lines.push(`<span class="badge">used up: the account is at nonce ${acc.nonce}</span>`);
       else if (r.nonce === acc.nonce + 1 && acc.pending) lines.push(`<span class="badge red">next record, plan still pending: load it in Withdraw to finish step 2</span>`);
       else lines.push(`<span class="badge red">does not match the chain</span>`);
@@ -656,12 +741,15 @@ async function main() {
   $("#wd-pw").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); unlock(); } });
   ["#wd-amt", "#wd-to", "#wd-asset", "#wd-newpw", "#wd-newpw2"].forEach((s) => $(s).addEventListener("input", wdButton));
   $("#wd-max").addEventListener("click", () => { const a = wdAsset(); $("#wd-amt").value = formatUnits(BigInt(a.amount || 0), a.decimals ?? 18); wdButton(); });
-  $("#wd-self").addEventListener("click", () => { if (S.me) { $("#wd-to").value = S.me; wdButton(); } });
+  $("#wd-self").addEventListener("click", () => { if (S.me) { $("#wd-to").value = S.me; addrHint(); wdButton(); } });
+  $("#wd-to").addEventListener("input", () => { $("#wd-ack").checked = false; addrHint(); });
+  $("#wd-ack").addEventListener("change", wdButton);
+  $("#wd-recent").addEventListener("click", (e) => { const c = e.target.closest("[data-a]"); if (!c) return; $("#wd-to").value = c.dataset.a; $("#wd-ack").checked = false; addrHint(); wdButton(); });
   $$(".seg [role=radio]").forEach((b) => b.addEventListener("click", () => {
     $$(".seg [role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     S.mode = b.dataset.mode;
     $("#wd-mode-hint").textContent = { keep: "You get a new record for the next secret.", rotate: "Moves nothing. Use it if a copy of your record may have leaked." }[S.mode];
-    wdButton();
+    renderRecent(); addrHint(); wdButton();
   }));
   $("#wd-form").addEventListener("submit", withdraw);
   dropZone($(".drop", $("#ck-form")), $("#ck-file"), checkFile);

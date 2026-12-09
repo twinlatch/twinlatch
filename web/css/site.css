@@ -433,3 +433,18 @@ footer.end { margin-top: var(--gap); border-top: 1px solid var(--ink); position:
   .ribbon .left > span:has(#rb-vault) { display: none; } /* chain + mode stay; the vault address is in the footer */
 }
 .rows li.empty-note { display: block; }
+
+/* withdraw destination check */
+.addr-check:empty { display: none; }
+.addr-check { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--line); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.addr-check.good { border-color: var(--ok); color: var(--ok); }
+.addr-check.warn { border-color: #9a6a00; }
+.addr-check.bad { border-color: var(--red); color: var(--red); background: color-mix(in srgb, var(--red) 7%, transparent); }
+.recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.recent .chip { font-size: 12px; }
+.tick { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 13px; cursor: pointer; }
+.tick input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--red); }
+/* bigger tap targets for tx links in feeds */
+a.tx, .feed a[href*="/tx/"] { display: inline-block; padding: 6px 4px; margin: -6px -4px; }
+label.tick { text-transform: none; letter-spacing: normal; font-family: inherit; font-size: 13px; color: inherit; }
+.recent::before { content: "Sent before:"; align-self: center; font-size: 12px; opacity: .7; margin-right: 2px; }

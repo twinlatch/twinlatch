@@ -47,7 +47,7 @@ export function makeAssets({ db, rpc, config, fetchImpl = fetch, log = () => {} 
     if ((misses.get(a) ?? 0) > Date.now()) return null;
     if (inflight.has(a)) return inflight.get(a);
     const p = load(a).catch((e) => { // RPC trouble: try again in a minute, not in an hour
-      misses.set(a, Date.now() + 60_000); throw e; }).finally(() => inflight.delete(a));
+      if (!e?.busy) misses.set(a, Date.now() + 60_000); throw e; }).finally(() => inflight.delete(a));
     inflight.set(a, p);
     return p;
   }

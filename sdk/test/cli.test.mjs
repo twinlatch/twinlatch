@@ -49,7 +49,8 @@ test("open, status, check", () => {
 });
 
 test("weak password refused before anything is sent", () => {
-  const r = run(["topup", "--amount", "0.1"], { TWINLATCH_PASSWORD: "short" }); // topup needs no password: fine
+  assert.equal(run(["topup", "--amount", "0.1"]).code, 1, "topup without a record is refused");
+  const r = run(["topup", "--record", latest(), "--amount", "0.1"], { TWINLATCH_PASSWORD: "short" }); // topup needs no password: fine
   assert.equal(r.code, 0, r.out);
   const w = spawnSync(process.execPath, [cli, "open", "--amount", "1", "--rpc", RPC, "--vault", vault, "--out", out, "--yes"], {
     env: { ...process.env, TWINLATCH_KEY: PAYER.key, TWINLATCH_PASSWORD: "short" }, encoding: "utf8" });
