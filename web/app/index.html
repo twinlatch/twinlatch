@@ -97,10 +97,6 @@
           <p class="hint">This password is never sent anywhere. Lose both the file and the password, lose the funds.</p>
         </div>
         <p class="hint addr-check bad" id="dep-own" hidden>This vault's current commitment was not made in this browser. Before adding funds, load your latest record under <b>Check a record</b> to confirm the vault is yours. A thief who had this wallet's key could have opened it first.</p>
-        <div class="big-warn" id="dep-big" hidden>
-          <p><b>Beta: keep it small.</b> The contract is open source and verified, but it has not had an external audit yet. We suggest no more than <b>0.05 ETH</b> (about <span id="dep-big-usd">$75</span>) for now.</p>
-          <label class="tick"><input type="checkbox" id="dep-big-ok"> I understand and want to deposit this amount anyway.</label>
-        </div>
         <div class="steps-ui" id="dep-steps"></div>
         <button class="btn red wide" id="dep-go" type="submit" disabled>Connect a wallet first</button>
       </form>
@@ -228,6 +224,6 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/app.js?v=18"></script>
+<script type="module" src="/dist/app.js?v=19"></script>
 </body>
 </html>

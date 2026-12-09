@@ -274,13 +274,12 @@ nonce += 1 ; C = C_next ; transfer</span></span>
     </div>
     <div class="faq">
       <details><summary>Who holds my funds?</summary><p>The contract. It has no owner, no admin, no upgrade path and no fee switch. Only the depositor, with both keys, can move a balance.</p></details>
-      <details><summary>Can I check the code myself?</summary><p>Yes. The contract source is verified (exact match) on Sourcify, so the code you read is the code that runs: see the <b>Verified source</b> link at the bottom of the page. It has no owner and cannot be upgraded, so nobody can change it later. It has not had an external audit yet: start with small amounts. Found a problem? See /.well-known/security.txt.</p></details>
+      <details><summary>Can I check the code myself?</summary><p>Yes. The contract source is verified (exact match) on Sourcify, so the code you read is the code that runs: see the <b>Verified source</b> link at the bottom of the page. It has no owner and cannot be upgraded, so nobody can change it later. Found a problem? See /.well-known/security.txt.</p></details>
       <details><summary>What is the record file?</summary><p>A small JSON file with your current secret, encrypted in your browser with your password (scrypt + AES-256-GCM, so each password guess costs 128 MB of memory). After every withdrawal you get a new one; the old secret is dead. Keep a copy somewhere other than the laptop you trade on.</p></details>
       <details><summary>Why three transactions to withdraw?</summary><p>The seal goes first: a hash that hides your plan, so someone holding your wallet cannot copy your announcement and jump ahead of it. The announcement then pins the plan (asset, amount, recipient, next secret) before the secret is revealed. If someone watched your reveal they could not redirect it: the plan is already fixed and cannot be replaced for 24 hours. All three together cost a few cents of gas.</p></details>
       <details><summary>Can I send to any address?</summary><p>Yes. Recipient and amount are chosen at withdrawal time, not at deposit time, and one secret covers every asset in the account.</p></details>
       <details><summary>Which tokens?</summary><p>ETH and Robinhood stock tokens. Plain ERC-20s work too; fee-on-transfer tokens are credited with what actually arrives. Rebasing tokens are not supported.</p></details>
       <details><summary>My wallet was drained and a bot sweeps its gas. Now what?</summary><p>Sign the announcement with the drained wallet (no gas needed) and send it, and the execute, from any other wallet. The plan you signed fixes the recipient, so whoever pays the gas cannot change where the funds go. The command-line tool does this today.</p></details>
-      <details><summary>Has it been audited?</summary><p>Not by an outside firm yet. The contract is short, open source and fully tested, including theft, replay, frozen-account, refused-transfer and gas-griefing cases. An internal review found and fixed those before launch. Start with amounts you can afford to lose.</p></details>
       <details><summary>What if this website disappears?</summary><p>Your funds do not depend on it. The contract, the key math and a command-line tool are public, so you can withdraw with any RPC endpoint.</p></details>
     </div>
   </div>
@@ -295,7 +294,7 @@ nonce += 1 ; C = C_next ; transfer</span></span>
     <div><h4>Verify</h4><ul><li><a href="/api/stats">Raw stats (JSON)</a></li><li><a href="/api/config">Chain config (JSON)</a></li><li><span id="f-repo"><a href="https://repo.sourcify.dev/4663/0xa03589c19bcdff1c222f53aa31a2564fea5f1083" rel="noopener" target="_blank">Verified source (Sourcify)</a></span></li><li><a href="https://www.npmjs.com/package/twinlatch" rel="noopener" target="_blank">CLI on npm</a></li></ul></div>
     <div><h4>Network</h4><ul><li>Robinhood Chain · 4663</li><li><a href="https://x.com/twinlatchvault" rel="noopener" target="_blank">X · @twinlatchvault</a></li><li><a href="https://robinhoodchain.blockscout.com" rel="noopener" target="_blank">Explorer</a></li></ul></div>
   </div>
-  <p class="disclaimer">Experimental software, not externally audited. No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
+  <p class="disclaimer">No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
 </footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script type="module" src="/dist/landing.js?v=14"></script>
