@@ -11,7 +11,7 @@ npx twinlatch help
 ```
 
 ```bash
-# on Robinhood Chain mainnet the vault defaults to 0x00c5a1a1e25bf6381fa015dbb907dd62e692a202
+# on Robinhood Chain mainnet the vault defaults to 0xA03589c19BCdFf1c222F53Aa31a2564FEA5F1083
 # keys and passwords: environment, or asked with hidden input
 twinlatch open --amount 0.5                         # first deposit, writes an encrypted record file
 twinlatch status 0xYourAddress

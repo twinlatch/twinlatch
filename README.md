@@ -2,7 +2,7 @@
 
 # Twinlatch
 
-<p><a href="https://twinlatch.cloud">twinlatch.cloud</a> · <a href="https://x.com/twinlatchvault">X @twinlatchvault</a> · <a href="https://robinhoodchain.blockscout.com/address/0x00c5a1a1e25bf6381fa015dbb907dd62e692a202?tab=contract">verified contract</a></p>
+<p><a href="https://twinlatch.cloud">twinlatch.cloud</a> · <a href="https://x.com/twinlatchvault">X @twinlatchvault</a> · <a href="https://robinhoodchain.blockscout.com/address/0xA03589c19BCdFf1c222F53Aa31a2564FEA5F1083?tab=contract">verified contract</a></p>
 
 A two-factor withdrawal vault for Robinhood Chain. Moving funds out needs **your wallet** and **a 32-byte secret that never leaves your device** until it is used. A stolen wallet alone moves nothing, and cannot even freeze the account.
 
@@ -71,9 +71,10 @@ All read-only, JSON, rate-limited per IP.
 | | |
 |---|---|
 | Network | Robinhood Chain (chain ID 4663) |
-| TwinlatchVault (v2, sealed announce) | `0x00c5a1a1e25bf6381fa015dbb907dd62e692a202` |
-| Deploy tx | `0x8613d0ae70b16e9c1ac1b871df820cc1a087d2362992e505440838771414a463` |
-| Block | 133357612 |
+| TwinlatchVault (v3, sealed announce, older seal takes back a hijacked plan) | `0xA03589c19BCdFf1c222F53Aa31a2564FEA5F1083` |
+| Deploy tx | `0x7e6e91b4011c5b6346ea301a8719bd4455e51f1fd1924c121aac23f495f077e7` |
+| Block | 133488821 |
+| Retired (v2, emptied) | `0x00c5a1a1e25bf6381fa015dbb907dd62e692a202` |
 | Retired (v1, no seal step, emptied) | `0x20da991836a645e2481bf1b8a5399b2127221efe` |
 
 The on-chain runtime code matches `contracts/artifacts` byte for byte. The contract has not had an external audit.

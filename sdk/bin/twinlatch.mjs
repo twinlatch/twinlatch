@@ -85,7 +85,7 @@ const say = (...a) => console.log(...a);
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 // ------------------------------------------------------------------ chain
-const MAINNET_VAULT = "0x00c5a1a1e25bf6381fa015dbb907dd62e692a202"; // Twinlatch v2, Robinhood Chain (4663)
+const MAINNET_VAULT = "0xA03589c19BCdFf1c222F53Aa31a2564FEA5F1083"; // Twinlatch v3, Robinhood Chain (4663)
 async function setup(o) {
   const rpc = o.rpc || process.env.TWINLATCH_RPC || "https://rpc.mainnet.chain.robinhood.com";
   const probe = createPublicClient({ transport: http(rpc) });
