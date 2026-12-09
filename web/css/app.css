@@ -5,7 +5,7 @@ header.top .who .net.bad { border-color: var(--red); color: var(--red); }
 .app-main { padding-top: 32px; padding-bottom: 96px; display: grid; gap: 28px; max-width: 1440px; margin: 0 auto; }
 .notice { border: 1px solid var(--red); background: color-mix(in srgb, var(--red) 8%, var(--paper)); padding: 14px 18px; font-size: 16px; }
 .acct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: end; border-bottom: 1px solid var(--ink); padding-bottom: 28px; }
-.acct h1 { margin: 10px 0 0; font: 700 clamp(48px, 7vw, 104px)/.86 var(--display); letter-spacing: -.03em; }
+.acct h1 { margin: 10px 0 0; font: 700 clamp(42px, 5vw, 84px)/.9 var(--display); letter-spacing: -.03em; }
 .acct h1 .r { color: var(--red); }
 .acct-meter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .acct-meter > div { border-bottom: 0; border-right: 1px solid var(--line); }
@@ -178,3 +178,5 @@ header.top .who .net.bad { border-color: var(--red); color: var(--red); }
 .big-warn p { margin: 0 0 8px; font-size: 15px; }
 @keyframes bigIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .big-warn { animation: none; } }
+
+.keys-res { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }

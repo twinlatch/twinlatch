@@ -19,7 +19,7 @@
 <link rel="canonical" href="%SITE_URL%/">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/stardos-stencil-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=30">
+<link rel="stylesheet" href="/css/site.css?v=31">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -58,7 +58,6 @@
 
 <main>
 <section class="hero" aria-labelledby="h1">
-  <div class="block" aria-hidden="true"></div>
   <canvas class="orbit" id="orbit" aria-hidden="true"></canvas>
   <img class="hand" src="/assets/art/handshake.webp?v=2" alt="" aria-hidden="true" width="736" height="560" decoding="async">
   <div>
@@ -72,7 +71,6 @@
     <p class="proof" id="proof" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="proof-t">Reading the chain…</span></p>
   </div>
   <aside>
-    <p class="margin-note">Drained-wallet stories start the same way: one leaked key, one signed transaction. Here a withdrawal also needs a 32-byte secret, and it is announced before it can happen.</p>
     <dl class="meter" aria-live="polite">
       <div><dt>Value locked</dt><dd id="m-tvl">—</dd></div>
       <div><dt>Accounts</dt><dd id="m-acc">—</dd></div>
@@ -301,6 +299,6 @@ nonce += 1 ; C = C_next ; transfer</span></span>
   <p class="disclaimer">No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Stardos Stencil, Newsreader, JetBrains Mono (SIL OFL).</p>
 </footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/landing.js?v=16"></script>
+<script type="module" src="/dist/landing.js?v=17"></script>
 </body>
 </html>

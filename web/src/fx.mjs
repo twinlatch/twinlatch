@@ -1,4 +1,4 @@
-// Small motion layer: word-by-word headings, section numbers that tick, ink ripples on press,
+// Small motion layer: word-by-word headings, ink ripples on press,
 // magnetic primary buttons, and the footer word set letter by letter. All of it is off under reduced motion.
 import { $$, reduced } from "./shared.mjs";
 
@@ -22,14 +22,6 @@ function splitWords(el) {
   el.querySelectorAll(".w").forEach((w, i) => w.style.setProperty("--i", i));
 }
 
-function tick(el) {
-  const to = el.textContent.trim();
-  if (!/^\d+$/.test(to)) return;
-  let n = 0; const end = +to;
-  const id = setInterval(() => { n++; el.textContent = String(Math.min(n, end)).padStart(to.length, "0"); if (n >= end) clearInterval(id); }, 70);
-  el.textContent = "0".repeat(to.length);
-}
-
 export function fx() {
   if (reduced()) return;
   document.documentElement.classList.add("fx");
@@ -40,7 +32,6 @@ export function fx() {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
     e.target.classList.add("words-in");
-    const num = e.target.querySelector(".s-num"); if (num) tick(num);
   }), { rootMargin: "0px 0px -12% 0px" });
   heads.forEach((h) => io.observe(h));
 

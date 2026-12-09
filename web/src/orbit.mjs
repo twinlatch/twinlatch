@@ -8,7 +8,7 @@ export function orbit(canvas) {
     const { g, w, h } = canvasCtx(canvas);
     g.clearRect(0, 0, w, h);
     const small = w < 760;
-    const cx = small ? w * 0.72 : w * 0.62, cy = small ? h * 0.30 : h * 0.5;
+    const cx = small ? w * 0.80 : w * 0.62, cy = small ? h * 0.16 : h * 0.40;
     const R = Math.max(w, h) * (small ? 0.42 : 0.36);
     const t = reduced() ? 2.2 : (now - t0) / 1000;
     g.lineWidth = 1;
@@ -46,7 +46,7 @@ export function orbit(canvas) {
       g.fillStyle = "#efebe3"; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill();
       g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.stroke();
       g.fillStyle = fill; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill(); g.lineWidth = 1;
-      if ((!small || k < 0.5) && k < 0.8) { g.font = "600 13px Mono, monospace"; halo(label, x + 14, y - 10); g.fillStyle = INK; g.fillText(label, x + 14, y - 10); }
+      if (!small && k < 0.8) { g.font = "600 13px Mono, monospace"; halo(label, x + 14, y - 10); g.fillStyle = INK; g.fillText(label, x + 14, y - 10); }
     };
     node(k1[0], k1[1], INK, "wallet");
     node(k2[0], k2[1], RED, "secret");

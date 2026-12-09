@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#efebe3">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/site.css?v=30">
-<link rel="stylesheet" href="/css/app.css?v=15">
+<link rel="stylesheet" href="/css/site.css?v=31">
+<link rel="stylesheet" href="/css/app.css?v=16">
 </head>
 <body class="app">
 <div class="ribbon" role="status">
@@ -49,8 +49,8 @@
         <span class="key" id="k-wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="9.5" r="3"/><path d="M10.6 12h2.8l1 6h-4.8z"/></svg><span><b>Wallet</b><small id="k-wallet-s">not connected</small></span></span>
         <span class="op" aria-hidden="true">+</span>
         <span class="key secret" id="k-secret"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="9.5" r="3"/><path d="M10.6 12h2.8l1 6h-4.8z"/></svg><span><b>Secret</b><small id="k-secret-s">record locked</small></span></span>
-        <span class="op" aria-hidden="true">=</span>
-        <span class="keys-out" id="k-out">nothing moves</span>
+        <span class="keys-res"><span class="op" aria-hidden="true">=</span>
+        <span class="keys-out" id="k-out">nothing moves</span></span>
       </div>
       <button class="btn small ghost alert-me" type="button" id="alert-me" hidden>Alert me about my vault</button>
     </div>
@@ -228,6 +228,6 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/app.js?v=19"></script>
+<script type="module" src="/dist/app.js?v=20"></script>
 </body>
 </html>

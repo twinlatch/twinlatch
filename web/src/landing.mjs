@@ -137,7 +137,7 @@ async function stats() {
     const eth = s.assets.find((a) => a.address === "0x0000000000000000000000000000000000000000")?.priceUsd;
     countTo($("#tvl-big"), s.deployed ? s.tvlUsd : null, (v) => usd(v));
     $("#asset-list").innerHTML = s.assets.length ? s.assets.map((a) => `<span style="margin-right:18px">${a.logo ? `<img src="${esc(a.logo)}" referrerpolicy="no-referrer" alt="" width="14" height="14" style="display:inline;vertical-align:-2px;margin-right:6px">` : ""}${esc(amt(a.units, a.symbol || short(a.address)))} ${a.valueUsd != null ? "· " + usd(a.valueUsd) : "· price —"}</span>`).join("")
-      : s.deployed ? "Nothing deposited yet." : "The vault contract is not deployed yet. Numbers appear here the moment it is.";
+      : s.deployed ? (s.allTime.deposits ? `Empty right now: ${int(s.allTime.deposits)} deposit${s.allTime.deposits === 1 ? "" : "s"} and ${int(s.allTime.executions)} withdrawal${s.allTime.executions === 1 ? "" : "s"} so far, all on chain.` : "Nothing deposited yet.") : "The vault contract is not deployed yet. Numbers appear here the moment it is.";
     tape(s);
     return s;
   } catch { return null; }
@@ -183,7 +183,7 @@ async function series(first) {
     g.strokeStyle = "rgba(21,18,15,.12)"; g.lineWidth = 1;
     for (let i = 0; i <= 4; i++) { const y = pad.t + (i / 4) * (h - pad.t - pad.b); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     if (!pts.some((p) => p.valueUsd > 0)) {
-      g.fillStyle = INK3; g.font = "italic 16px News, serif"; g.textAlign = "center"; g.fillText("No value locked yet", w / 2, h / 2); g.textAlign = "start"; return;
+      g.fillStyle = INK3; g.font = "italic 16px News, serif"; g.textAlign = "center"; g.fillText("Nothing locked right now", w / 2, h / 2); g.textAlign = "start"; return;
     }
     // stepped area, hairline hatching
     g.beginPath(); g.moveTo(X(0), Y(0));
@@ -374,7 +374,7 @@ async function main() {
   if (cfg.chainId && cfg.chainId !== 4663) $("#rb-chain").textContent = `Local test chain ${cfg.chainId} · not mainnet`;
   if (cfg.vault) {
     $("#rb-vault").innerHTML = `<a class="mono" href="${esc((cfg.explorer || "") + "/address/" + cfg.vault)}" target="_blank" rel="noopener">${esc(short(cfg.vault))}</a>`;
-    $("#f-vault").innerHTML = `<button class="copy" data-copy="${esc(cfg.vault)}">${esc(cfg.vault)}</button>`;
+    $("#f-vault").innerHTML = `<button class="copy" data-copy="${esc(cfg.vault)}" title="${esc(cfg.vault)}">${esc(short(cfg.vault))} · copy</button>`;
     if (cfg.chainId === 4663) $("#f-repo").innerHTML = `<a href="https://repo.sourcify.dev/4663/${esc(cfg.vault)}" rel="noopener" target="_blank">Verified source (Sourcify)</a>`;
   }
   const s = await stats();
