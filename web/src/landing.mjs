@@ -5,6 +5,7 @@ import { compare } from "./compare.mjs";
 import * as alerts from "./alerts.mjs";
 import { fx } from "./fx.mjs";
 import { texture } from "./texture.mjs";
+import { typeFx } from "./type.mjs";
 
 const int = (v) => Math.round(v).toLocaleString("en-US");
 
@@ -355,7 +356,7 @@ function cost(gas) {
 }
 
 async function main() {
-  menu(); reveals(); copyButtons(); fx(); texture();
+  menu(); typeFx(); reveals(); copyButtons(); fx(); texture();
   guilloche($("#note-panel"), "No. TL-0001 · SERIES A");
   vaultArt($("#vault-art"));
   how(); compare(); faqSearch();

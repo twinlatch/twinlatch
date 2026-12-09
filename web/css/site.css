@@ -573,3 +573,24 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 200; pointer-even
   .note-panel .mt-l, .note-panel .mt-r { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .note-panel .gl { animation: none; stroke-dashoffset: 0; } }
+
+/* moving type */
+.tx .w { display: inline-block; white-space: nowrap; }
+.tx .ch { display: inline-block; will-change: transform; transition: color .25s var(--ease); transform-origin: 50% 85%; }
+.tx .ch.hot { color: var(--red); }
+#h1.tx .ch { animation: ch-drop .75s cubic-bezier(.2,.9,.25,1.25) both; animation-delay: calc(250ms + var(--i) * 55ms); }
+#h1.tx.done .ch { animation: none; }
+#h1.tx.done.snap .ch { animation: ch-latch .9s var(--ease) both; animation-delay: calc(var(--i) * 28ms); }
+#h1.tx .r .ch { color: var(--red); }
+#h1.tx.done .r .ch { animation: dot-beat 2.4s var(--ease) infinite; }
+@keyframes ch-drop { from { translate: 0 -.55em; rotate: -14deg; opacity: 0; filter: blur(6px); } 60% { opacity: 1; filter: none; } }
+@keyframes ch-latch { 0%, 100% { translate: 0 0; scale: 1; } 30% { translate: 0 -.07em; scale: 1 1.04; } 55% { translate: 0 .02em; scale: 1.03 .97; } }
+@keyframes dot-beat { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.35; } 90% { scale: .9; } }
+.s-head .tx .ch { opacity: 0; translate: 0 .6em; rotate: 8deg; }
+.s-head.in .tx .ch { animation: ch-rise .6s var(--ease) both; animation-delay: calc(120ms + var(--i) * 26ms); }
+@keyframes ch-rise { from { opacity: 0; translate: 0 .6em; rotate: 8deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+.hero .kicker .caret { display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; background: var(--red); vertical-align: -.15em; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.hero .lede em { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--red) 22%, transparent) 62%) no-repeat 0 0 / 0% 100%; transition: background-size 1s var(--ease); }
+.hero .lede.mark em { background-size: 100% 100%; }
+@media (prefers-reduced-motion: reduce) { .tx .ch { animation: none !important; opacity: 1 !important; translate: none !important; } }
