@@ -40,11 +40,13 @@ export function orbit(canvas) {
     const k2 = [cx + Math.cos(ang2) * r2, cy + Math.sin(ang2) * r2];
     g.setLineDash([3, 5]); g.strokeStyle = "rgba(21,18,15,.45)";
     g.beginPath(); g.moveTo(k1[0], k1[1]); g.lineTo(cx, cy); g.lineTo(k2[0], k2[1]); g.stroke(); g.setLineDash([]);
+    // a paper outline keeps the labels readable over the handshake art
+    const halo = (txt, x, y) => { g.save(); g.lineJoin = "round"; g.lineWidth = 5; g.strokeStyle = "#efebe3"; g.strokeText(txt, x, y); g.restore(); };
     const node = (x, y, fill, label) => {
       g.fillStyle = "#efebe3"; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill();
       g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.stroke();
       g.fillStyle = fill; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill(); g.lineWidth = 1;
-      if ((!small || k < 0.5) && k < 0.8) { g.fillStyle = INK; g.font = "600 13px Mono, monospace"; g.fillText(label, x + 14, y - 10); }
+      if ((!small || k < 0.5) && k < 0.8) { g.font = "600 13px Mono, monospace"; halo(label, x + 14, y - 10); g.fillStyle = INK; g.fillText(label, x + 14, y - 10); }
     };
     node(k1[0], k1[1], INK, "wallet");
     node(k2[0], k2[1], RED, "secret");
@@ -57,7 +59,7 @@ export function orbit(canvas) {
     canvas.parentElement?.style.setProperty("--reach", k.toFixed(3));
     g.fillStyle = INK; g.font = "italic 15px News, serif";
     const label = open ? "both keys: unlocked" : k > 0.02 ? "one key is not enough" : "vault";
-    if (!small) g.fillText(label, cx - 16 - g.measureText(label).width, cy + 30);
+    if (!small) { const lx = cx - 16 - g.measureText(label).width; halo(label, lx, cy + 30); g.fillStyle = INK; g.fillText(label, lx, cy + 30); }
     if (!reduced() && visible) raf = requestAnimationFrame(draw);
   }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced()) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } });

@@ -101,9 +101,9 @@ header.top .menu-btn { display: none; margin-left: auto; }
 .hero { position: relative; overflow-x: clip; min-height: min(100svh - 100px, 920px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 24px;
   padding: clamp(40px, 6vw, 80px) var(--pad) clamp(32px, 4vw, 56px); overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--ink); }
 .hero canvas.orbit { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-/* engraved hand (from the design reference, used with permission): its fingertip (20,190 of 508x295) sits on the vault dot */
-.hero .hand { --w: clamp(380px, 40vw, 720px); position: absolute; z-index: -1; width: var(--w); height: auto; pointer-events: none; user-select: none;
-  left: calc(62% - var(--w) * 20 / 508); top: calc(50% - var(--w) * 190 / 508); transform: translate(calc((1 - var(--reach, 1)) * 22px + var(--px, 0px)), var(--py, 0px)); will-change: transform; transition: transform .35s var(--ease); }
+/* handshake art (from the design reference, used with permission): halftone hand = wallet, wireframe hand = secret; the wireframe thumb (240,262 of 736x560) sits on the vault dot */
+.hero .hand { --w: clamp(400px, 42vw, 760px); position: absolute; z-index: -2; width: var(--w); height: auto; pointer-events: none; user-select: none;
+  left: calc(62% - var(--w) * 240 / 736); top: calc(50% - var(--w) * 262 / 736); transform: translate(calc((1 - var(--reach, 1)) * 22px + var(--px, 0px)), var(--py, 0px)); will-change: transform; transition: transform .35s var(--ease); }
 .hero .block { position: absolute; top: 0; right: clamp(16px, 14vw, 260px); width: clamp(140px, 26vw, 420px); height: clamp(180px, 34vh, 360px); background: var(--red); z-index: -2;
   box-shadow: inset 0 0 120px rgba(0,0,0,.25); }
 .hero .block::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(0,0,0,.18) 1px, transparent 1.3px); background-size: 4px 4px; mix-blend-mode: multiply; }
@@ -115,9 +115,9 @@ header.top .menu-btn { display: none; margin-left: auto; }
 .hero .lede em { color: var(--ink); }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero aside { align-self: end; justify-self: end; width: min(100%, 420px); position: relative; }
-.hero aside .margin-note { background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.hero aside .margin-note { background: var(--paper); }
 .margin-note { font: italic 400 15px/1.45 var(--body); color: var(--ink-2); border-left: 1px solid var(--red); padding: 2px 0 2px 14px; margin-bottom: 18px; }
-.meter { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.meter { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); background: var(--paper); }
 .meter > div { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
 .meter > div:nth-child(2n) { border-right: 0; }
 .meter > div:nth-last-child(-n+2) { border-bottom: 0; }
@@ -334,7 +334,7 @@ footer.end { margin-top: var(--gap); border-top: 1px solid var(--ink); position:
   .heist .pick { padding: 20px; }
   .stamp { right: 16px; bottom: 16px; }
   .heist .verdict { padding: 14px 0 84px; }
-  .hero .hand { --w: 50vw; left: calc(72% - var(--w) * 20 / 508); top: calc(30% - var(--w) * 190 / 508); }
+  .hero .hand { --w: 66vw; left: auto; right: -6vw; top: 96px; }
   .rows li { grid-template-columns: 28px 1fr; }
   .rows .amt { grid-column: 2; text-align: left; }
   .compare { font-size: 15px; }
@@ -461,13 +461,13 @@ label.tick { text-transform: none; letter-spacing: normal; font-family: inherit;
 @keyframes proofIn { from { background: color-mix(in srgb, var(--red) 18%, transparent); } to { background: transparent; } }
 .tex section.s, .tex footer.end { position: relative; isolation: isolate; }
 .tex section.s::before, .tex footer.end::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
-  background-image: radial-gradient(var(--ink) 1.4px, transparent 1.9px), radial-gradient(var(--red) 1.4px, transparent 1.5px);
-  background-size: 12px 12px, 12px 12px; background-position: 0 0, 6px 6px;
+  background-image: linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px;
   -webkit-mask-image: radial-gradient(280px circle at var(--cx, -999px) var(--cy, -999px), #000 0, rgba(0,0,0,.35) 45%, transparent 75%);
   mask-image: radial-gradient(280px circle at var(--cx, -999px) var(--cy, -999px), #000 0, rgba(0,0,0,.35) 45%, transparent 75%);
   transition: opacity .35s var(--ease); }
-.tex section.s.inked::before, .tex footer.end.inked::before { opacity: .38; }
-.tex footer.end::before { background-image: radial-gradient(var(--paper) 1.1px, transparent 1.5px), radial-gradient(var(--red-2) 1.1px, transparent 1.5px); }
+.tex section.s.inked::before, .tex footer.end.inked::before { opacity: .22; }
+.tex footer.end::before { background-image: linear-gradient(var(--paper) 1px, transparent 1px), linear-gradient(90deg, var(--paper) 1px, transparent 1px); }
 .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s var(--ease); position: relative; }
 .tilt.tilting { transition: transform .08s linear; }
 .tilt::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease);
@@ -489,8 +489,9 @@ header.top .soc svg { width: 16px; height: 16px; flex: none; }
 header.top .soc:hover { background: var(--ink); color: var(--paper); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--red); }
 header.top .soc:active { transform: none; box-shadow: none; }
 @media (max-width: 1240px) { header.top .soc-t { display: none; } header.top .soc { padding: 0; width: 40px; justify-content: center; } }
-@media (max-width: 760px) { header.top .socials { margin-left: auto; } header.top .menu-btn { margin-left: 0; } header.top .soc { width: 44px; min-height: 44px; } }
+@media (max-width: 760px) { header.top .socials { margin-left: auto; } header.top .menu-btn { margin-left: 0; min-width: 64px; padding-inline: 10px; justify-content: center; white-space: nowrap; } header.top .soc { width: 44px; min-height: 44px; } }
 nav.main a { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 1240px) { nav.main a { padding: 10px 8px; font-size: 15px; } nav.main a::after { left: 8px; right: 8px; } header.top { gap: 16px; } }
 @media (min-width: 761px) and (max-width: 1120px) { nav.main a:nth-child(3), nav.main a:nth-child(6) { display: none; } }
 @media (min-width: 761px) and (max-width: 900px) { nav.main a:nth-child(4) { display: none; } }
+@media (max-width: 400px) { header.top { gap: 8px; } header.top .socials { gap: 4px; } header.top .soc { width: 40px; } header.top .menu-btn { min-width: 56px; padding-inline: 8px; } }
