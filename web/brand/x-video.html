@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- Twinlatch promo video, 1280x720. Frame-driven: the renderer calls setT(seconds). Not deployed. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #efebe3; }
+  * { box-sizing: border-box; }
+  .sc { position: absolute; inset: 0; opacity: 0; }
+  .vink { background: #15120f; color: #efe6d6; }
+  .mono { font-family: var(--mono); }
+  /* scene 1: the leak */
+  #s1 { display: grid; place-content: center; text-align: center; }
+  #s1 .l1 { font: 400 22px/1.4 var(--mono); letter-spacing: .14em; color: #c3173a; text-transform: uppercase; }
+  #s1 .l2 { font: 700 104px/.95 var(--display); margin-top: 18px; }
+  #s1 .seed { margin-top: 34px; font: 400 18px/1.6 var(--mono); color: rgba(239,230,214,.55); letter-spacing: .08em; }
+  #s1 .seed b { color: #efe6d6; font-weight: 600; }
+  /* vault stage */
+  #stage { background: radial-gradient(110% 90% at 60% 40%, #5c0c1d 0%, #3e0611 55%, #22030a 100%); }
+  #stage .np { position: absolute; inset: 0; }
+  #stage .np::before { content: ""; position: absolute; inset: 16px; border: 1px solid rgba(201,164,92,.55); outline: 1px solid rgba(201,164,92,.22); outline-offset: 5px; }
+  #stage .note-panel { position: absolute; inset: 0; width: auto; background: none; z-index: 0; }
+  #stage .vault-art { position: absolute; width: 640px; left: 600px; top: 40px; filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
+  #stage .vault-art .vault-cap { display: none; }
+  #stage .vault-svg .bolt, #stage .vault-svg .wheel { transition: none; }
+  #stage .vault-svg .kh-glow { transition: none; }
+  #stage .copy { position: absolute; left: 70px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; color: #efe6d6; }
+  .vstep { font: 600 15px/1 var(--mono); letter-spacing: .24em; color: #c9a45c; text-transform: uppercase; }
+  .big { font: 700 66px/1 var(--display); margin: 18px 0 0; }
+  .big .g { color: #c9a45c; }
+  .sub { font: 400 24px/1.45 var(--body); color: rgba(239,230,214,.8); margin-top: 20px; max-width: 470px; }
+  .line { position: absolute; left: 0; top: 0; width: 520px; }
+  .vstamp { position: absolute; z-index: 10; left: 770px; top: 470px; transform: rotate(-12deg) scale(1); border: 6px solid #e0263f; color: #e0263f; font: 700 70px/1 var(--display); padding: 12px 30px 6px; letter-spacing: .08em; background: #22030a; box-shadow: 0 0 0 4px #22030a, 0 18px 40px rgba(0,0,0,.5); opacity: 0; }
+  .vstamp.ok { border-color: #c9a45c; color: #c9a45c; }
+  /* features */
+  #s5 { background: #efebe3; color: #15120f; padding: 70px; display: flex; flex-direction: column; justify-content: center; }
+  #s5 .foot { margin-top: 40px; font: 600 18px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #6b655c; }
+  #s5 .foot b { color: #a8102c; }
+  #s5 .h { font: 700 72px/1 var(--display); }
+  #s5 .h .r { color: #a8102c; }
+  #s5 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 54px; border-top: 2px solid #15120f; border-bottom: 2px solid #15120f; }
+  #s5 .grid div { padding: 28px 22px 32px; border-right: 1px solid rgba(21,18,15,.25); opacity: 0; }
+  #s5 .grid div:last-child { border-right: 0; }
+  #s5 .grid b { display: block; font: 700 46px/1 var(--display); color: #a8102c; }
+  #s5 .grid span { display: block; margin-top: 12px; font: 400 20px/1.35 var(--body); }
+  /* end card */
+  #s6 { display: grid; place-content: center; text-align: center; color: #efe6d6; background: radial-gradient(110% 90% at 50% 40%, #5c0c1d 0%, #3e0611 55%, #22030a 100%); }
+  #s6 .np { position: absolute; inset: 0; }
+  #s6 .np::before { content: ""; position: absolute; inset: 16px; border: 1px solid rgba(201,164,92,.55); outline: 1px solid rgba(201,164,92,.22); outline-offset: 5px; }
+  #s6 .note-panel { position: absolute; inset: 0; width: auto; background: none; }
+  #s6 .inner { position: relative; }
+  #s6 img { display: block; margin: 0 auto; width: 96px; height: 96px; }
+  #s6 .wm { font: 700 120px/.9 var(--display); margin-top: 18px; }
+  #s6 .wm .r { color: #e0263f; }
+  #s6 .tag { font: italic 400 30px/1.3 var(--body); margin-top: 22px; color: rgba(239,230,214,.9); }
+  #s6 .url { display: inline-block; margin-top: 30px; font: 600 24px/1 var(--mono); letter-spacing: .1em; color: #15120f; background: #c9a45c; padding: 14px 24px; }
+  #s6 .fine { margin-top: 22px; font: 400 14px/1 var(--mono); letter-spacing: .16em; color: rgba(239,230,214,.55); text-transform: uppercase; }
+  .flash { position: absolute; inset: 0; background: #efe6d6; opacity: 0; pointer-events: none; z-index: 50; }
+</style></head>
+<body>
+<section class="sc vink" id="s1">
+  <div class="l1" id="s1a">Your seed phrase leaked.</div>
+  <div class="l2" id="s1b">The thief has<br>your wallet.</div>
+  <div class="seed" id="s1c"><b>abandon</b> ladder <b>river</b> mosaic <b>orbit</b> velvet …</div>
+</section>
+
+<section class="sc" id="stage">
+  <div class="np"><div class="note-panel" id="np1"></div></div>
+  <div class="vault-art" id="va"></div>
+  <div class="copy">
+    <div class="line" id="c1"><div class="vstep">01 · The thief</div><div class="big">Turns the<br><span class="g">wallet key.</span></div><div class="sub">Seed phrase, private key, a bad approval. He has all of it.</div></div>
+    <div class="line" id="c2"><div class="vstep">02 · The door</div><div class="big">Nothing<br><span class="g">moves.</span></div><div class="sub">Twinlatch needs a second key: a secret that never leaves your device.</div></div>
+    <div class="line" id="c3"><div class="vstep">03 · You</div><div class="big">Both keys.<br><span class="g">It opens.</span></div><div class="sub">Wallet + secret, checked on chain. Used once, then a new secret.</div></div>
+  </div>
+  <div class="vstamp" id="deny">DENIED</div>
+  <div class="vstamp ok" id="okst">OPEN</div>
+</section>
+
+<section class="sc" id="s5">
+  <div class="h">Built like a vault.<br>Priced like <span class="r">nothing.</span></div>
+  <div class="grid">
+    <div><b>0</b><span>admin keys. Nobody can move your funds but you.</span></div>
+    <div><b>0%</b><span>protocol fee. You pay gas, nothing else.</span></div>
+    <div><b>256</b><span>bit secret, kept on your device only.</span></div>
+    <div><b>Open</b><span>source contract, live on Robinhood Chain.</span></div>
+  </div>
+  <div class="foot" id="s5f">Live on Robinhood Chain · <b>twinlatch.cloud</b></div>
+</section>
+
+<section class="sc" id="s6">
+  <div class="np"><div class="note-panel" id="np2"></div></div>
+  <div class="inner">
+    <img src="../assets/brand/twinlatch-mark-paper.svg" alt="">
+    <div class="wm">twinlatch<span class="r">.</span></div>
+    <div class="tag">A stolen wallet alone moves nothing.</div>
+    <div><span class="url">twinlatch.cloud</span></div>
+    <div class="fine">Not financial advice · use at your own risk</div>
+  </div>
+</section>
+<div class="flash" id="flash"></div>
+
+<script type="module">
+import { vaultArt, guilloche } from "../src/vaultart.mjs";
+guilloche(document.getElementById("np1"), "No. TL-0001 · SERIES A");
+guilloche(document.getElementById("np2"), "No. TL-0001 · SERIES A");
+vaultArt(document.getElementById("va"));
+const svg = document.querySelector("#va svg");
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+const win = (t, a, b, fi = .35, fo = .35) => clamp((t - a) / fi) * clamp((b - t) / fo);
+const bolts = [...svg.querySelectorAll(".bolt")], wheel = svg.querySelector(".wheel"), door = svg.querySelector(".door");
+const gA = svg.querySelector(".kh-a .kh-glow"), gB = svg.querySelector(".kh-b .kh-glow");
+const nA = svg.querySelector(".n-a"), nB = svg.querySelector(".n-b");
+// all guilloche lines drawn already in the video (the page animation is time-based)
+document.querySelectorAll(".gl").forEach((p) => { p.style.animation = "none"; });
+
+window.setT = (t) => {
+  // s1 0..4.4
+  $("s1").style.opacity = win(t, 0, 4.4, .25, .4);
+  $("s1a").style.opacity = clamp((t - .2) / .3);
+  $("s1b").style.opacity = clamp((t - 1.1) / .35); $("s1b").style.transform = `translateY(${(1 - ease((t - 1.1) / .5)) * 20}px)`;
+  $("s1c").style.opacity = clamp((t - 2.0) / .4) * .9;
+  // stage 4.2..15.6
+  $("stage").style.opacity = win(t, 4.2, 15.6, .4, .4);
+  const draw = clamp((t - 4.2) / 1.6);
+  document.querySelectorAll("#np1 .gl").forEach((p) => p.style.strokeDashoffset = String(1 - ease(draw)));
+  $("va").style.transform = `scale(${0.94 + 0.06 * ease((t - 4.2) / 1.2)})`;
+  $("c1").style.opacity = win(t, 4.6, 7.6, .35, .3); $("c1").style.transform = `translateY(calc(-50% + 360px + ${(1 - ease((t - 4.6) / .5)) * 24}px))`;
+  $("c2").style.opacity = win(t, 7.7, 11.2, .35, .3); $("c2").style.transform = `translateY(calc(-50% + 360px + ${(1 - ease((t - 7.7) / .5)) * 24}px))`;
+  $("c3").style.opacity = win(t, 11.3, 15.6, .35, .4); $("c3").style.transform = `translateY(calc(-50% + 360px + ${(1 - ease((t - 11.3) / .5)) * 24}px))`;
+  // key A glows from 5.4, B from 12.0
+  const a = (t > 5.4 && t < 9.6) || (t > 11.6 && t < 15.6), b = t > 12.2 && t < 15.6;
+  gA.style.opacity = a ? 1 : 0; gB.style.opacity = b ? 1 : 0;
+  nA.style.fill = a ? "#c9a45c" : ""; nB.style.fill = b ? "#c9a45c" : "";
+  // rattle 6.6..7.4, denied stamp 7.0..10.6
+  const r = t > 6.6 && t < 7.4 ? Math.sin((t - 6.6) * 60) * 7 * (1 - (t - 6.6) / .8) : 0;
+  door.style.transform = `translateX(${r}px)`;
+  const dn = t - 7.0;
+  $("deny").style.opacity = t > 7.0 && t < 10.8 ? Math.min(1, dn / .12) * clamp((10.8 - t) / .3) : 0;
+  $("deny").style.transform = `rotate(-12deg) scale(${t > 7.0 ? 1 + .6 * (1 - ease(dn / .18)) : 1.6})`;
+  // open 12.8..14
+  const o = ease((t - 12.8) / 1.2);
+  bolts.forEach((bo) => bo.style.transform = `translateX(${-28 * o}px)`);
+  wheel.style.transform = `rotate(${120 * o}deg)`;
+  const ok = t - 13.9;
+  $("okst").style.opacity = t > 13.9 && t < 15.6 ? Math.min(1, ok / .12) * clamp((15.6 - t) / .3) : 0;
+  $("okst").style.transform = `rotate(-8deg) scale(${t > 13.9 ? 1 + .6 * (1 - ease(ok / .18)) : 1.6})`;
+  // features 15.4..19.6
+  $("s5").style.opacity = win(t, 15.4, 19.6, .35, .35);
+  $("s5f").style.opacity = clamp((t - 17.6) / .4);
+  document.querySelectorAll("#s5 .grid div").forEach((d, i) => { const s = 16.0 + i * .35; d.style.opacity = clamp((t - s) / .3); d.style.transform = `translateY(${(1 - ease((t - s) / .4)) * 18}px)`; });
+  // end card 19.4..24
+  $("s6").style.opacity = clamp((t - 19.4) / .4);
+  document.querySelectorAll("#np2 .gl").forEach((p) => p.style.strokeDashoffset = String(1 - ease((t - 19.4) / 1.8)));
+  $("flash").style.opacity = t > 13.85 && t < 14.15 ? .35 * (1 - Math.abs(t - 14) / .15) : 0;
+};
+document.fonts.ready.then(() => { setT(0); window.ready = true; });
+</script>
+</body></html>
