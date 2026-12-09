@@ -36,7 +36,7 @@ Open and checkable:
 • RSS alerts for any address
 
 5/
-Honest part: this is a beta. The contract has not had an external audit yet, so keep amounts small (the app asks you to confirm above 0.05 ETH).
+No admin key, no upgrade path, no protocol fee. Only gas: about 3 cents a month on Robinhood Chain.
 
 Try the heist simulator first, then open a vault:
 twinlatch.cloud
