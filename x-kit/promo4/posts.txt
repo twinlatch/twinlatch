@@ -1,0 +1,51 @@
+[F] posted
+You signed one bad approval. The drainer empties your wallet through it.
+
+Your Twinlatch vault? Untouched. The vault never grants allowances, and only you can execute a withdrawal: wallet + a secret that never left your device.
+
+Park what you're not trading today: twinlatch.cloud
+
+[G] posted
+Two keys. Not magic.
+
+Most security pitches only show the rows where they win. Here is the full table:
+
+Seed phrase phished: hot wallet gone, vault safe
+Malicious approval: hot wallet drained, vault safe
+Record file stolen: vault safe, rotate the secret to kill the copy
+Site goes offline: vault still works, open CLI + any RPC
+Wallet AND secret stolen: both gone
+You lose the record file: vault funds stuck, nobody can recover it
+
+So: keep a backup of your record, and park what you're not trading today.
+
+twinlatch.cloud
+
+[H] posted
+Not just ETH.
+
+Twinlatch vaults hold ETH, Robinhood Chain stock tokens, and plain ERC-20s. Fee-on-transfer tokens are credited by what actually arrives.
+
+One vault, two keys. No token, no fee to us.
+
+Stock tokens are not available to US persons.
+
+twinlatch.cloud
+
+[I] posted
+A sweeper bot eats every wei of gas that lands in your wallet. Your vault funds are still yours.
+
+npx twinlatch rescue
+
+Your compromised wallet only signs. A second wallet pays the gas and sends the transactions. Funds route to the address you pick.
+
+Open CLI on npm: npmjs.com/package/twinlatch
+
+[J] posted
+If twinlatch.cloud goes dark tomorrow, nothing about your vault changes.
+
+No server holds your keys or your record. The contract is verified, the CLI is open source, and any Robinhood Chain RPC works.
+
+npx twinlatch status <your address>
+
+github.com/twinlatch/twinlatch
