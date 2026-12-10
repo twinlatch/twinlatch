@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:J;font-weight:300;src:url(jost-latin-300-normal.woff2)}
+@font-face{font-family:J;font-weight:400;src:url(jost-latin-400-normal.woff2)}
+@font-face{font-family:J;font-weight:500;src:url(jost-latin-500-normal.woff2)}
+@font-face{font-family:M;src:url(jetbrains-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#050507;color:#f3f1ee;font-family:J}
+.cd{position:relative;width:1200px;height:675px;overflow:hidden}
+.cd canvas{position:absolute;inset:0;width:100%;height:100%}
+.cd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,7,.2),rgba(5,5,7,.55) 45%,rgba(5,5,7,.86));pointer-events:none;z-index:1}
+.z{position:absolute;z-index:2}
+.h{right:64px;top:70px;text-align:right;font:400 78px/.94 J;letter-spacing:-.045em;max-width:640px}
+.g{background:linear-gradient(120deg,#ffb35c,#ff6a2b 30%,#ff4f8b 55%,#4f72ff 85%,#9fdcff);-webkit-background-clip:text;color:transparent}
+.sub{right:66px;font:400 17px/1.55 M;color:#bdbac6;text-align:right;max-width:560px}
+.dom{right:64px;bottom:42px;font:500 26px J;display:flex;align-items:center;gap:11px}
+.dom i{width:8px;height:8px;border-radius:50%;background:#5fd39a;box-shadow:0 0 12px #5fd39a}
+.brand{left:56px;bottom:40px;display:flex;align-items:center;gap:12px;font:500 22px J;letter-spacing:-.01em}
+.brand svg{width:40px;height:40px}
+.term{left:56px;top:70px;width:470px;padding:24px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(8,8,13,.72);backdrop-filter:blur(10px);font:400 16px/1.9 M;color:#cfccd8}
+.term .p{color:#85828f}.ok{color:#5fd39a}.no{color:#ff5f6d}.dim{color:#85828f}
+.stamp{display:inline-block;margin-top:10px;padding:6px 16px;border:2px solid #ff5f6d;border-radius:8px;color:#ff5f6d;font:500 26px J;letter-spacing:.12em;transform:rotate(-4deg)}
+.list{left:56px;top:76px;display:grid;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:11px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,16,.62);backdrop-filter:blur(8px);font:400 17px M;width:max-content}
+.chip b{width:8px;height:8px;border-radius:50%;background:#5fd39a;box-shadow:0 0 8px #5fd39a}
+.steps{left:56px;top:84px;display:grid;gap:16px}
+.st{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(10,10,16,.66);backdrop-filter:blur(8px);width:410px}
+.st em{font:400 14px M;color:#85828f;font-style:normal}
+.st strong{font:500 26px J;letter-spacing:-.02em}
+.st span{font:400 14px M;color:#bdbac6;margin-left:auto;text-align:right}
+.st.k1 strong{color:#ff9a5c}.st.k2 strong{color:#ff6fa0}.st.k3 strong{color:#7f9bff}
+.calc{left:56px;top:96px;width:440px;padding:22px 24px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(8,8,13,.72);backdrop-filter:blur(10px);font:400 15px/2 M;color:#cfccd8}
+.calc .r{display:flex;justify-content:space-between}.calc .t{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:8px;font-size:20px;color:#f3f1ee}
+.big{font:300 120px/.9 J;letter-spacing:-.06em}
+</style>
+<div class="cd">
+  <canvas id="c"></canvas>
+  <div id="body"></div>
+  <div class="z brand"><span id="mk"></span>twinlatch</div>
+  <div class="z dom"><i></i>twinlatch.cloud</div>
+</div>
+<script src="gas.js"></script>
+<script type="module">
+import { blobs } from "./blobs.mjs";
+const id = new URLSearchParams(location.search).get("id") || "a";
+const mark = await (await fetch("mark.txt")).text();
+document.getElementById("mk").innerHTML = mark;
+const G = window.GAS;
+const gas = 4*(G.gasUsed.seal+G.gasUsed.announce+G.gasUsed.execute) + 4*G.gasUsed.deposit;
+const eth = gas * Number(G.gasPriceWei) / 1e18, usd = eth * G.ethUsd;
+const C = {
+ a: `<div class="z term"><div class="p">$ drainer --target your-wallet</div>
+  <div>&gt; seed phrase: <span class="ok">leaked</span></div>
+  <div>&gt; withdraw 2.5 ETH from vault</div>
+  <div class="dim">&nbsp;&nbsp;wallet signature ...... <span class="ok">valid ✓</span></div>
+  <div class="dim">&nbsp;&nbsp;vault secret .......... <span class="no">missing ✗</span></div>
+  <div>&gt; result: <span class="no">reverted</span></div>
+  <span class="stamp">BLOCKED</span></div>
+  <div class="z h">they got<br>your wallet.<br>they get <span class="g">nothing.</span></div>
+  <div class="z sub" style="top:390px">two-key vault on robinhood chain.<br>moving funds needs your wallet<br>+ a secret that never leaves your device.</div>`,
+ b: `<div class="z list"><span class="chip"><b></b>no admin key</span><span class="chip"><b></b>no upgrade path</span><span class="chip"><b></b>no protocol fee</span><span class="chip"><b></b>exact_match on sourcify</span><span class="chip"><b></b>open source · MIT</span><span class="chip"><b></b>cli on npm: npx twinlatch</span></div>
+  <div class="z h">don't trust us.<br><span class="g">check us.</span></div>
+  <div class="z sub" style="top:290px">vault v3 · 0xA035…1083<br>robinhood chain · chain id 4663<br>every claim links to the chain.</div>`,
+ c: `<div class="z calc"><div class="r"><span>4 × seal+announce+execute</span><span>${(4*(G.gasUsed.seal+G.gasUsed.announce+G.gasUsed.execute)).toLocaleString("en")}</span></div>
+  <div class="r"><span>4 × top-up</span><span>${(4*G.gasUsed.deposit).toLocaleString("en")}</span></div>
+  <div class="r"><span>gas price now</span><span>${(Number(G.gasPriceWei)/1e9).toFixed(2)} gwei</span></div>
+  <div class="r"><span>protocol fee</span><span class="ok">0</span></div>
+  <div class="r t"><span>per month</span><span>≈ $${usd.toFixed(2)}</span></div></div>
+  <div class="z h">a second key<br>for <span class="g">${Math.round(usd*100)}¢</span> a month.</div>
+  <div class="z sub" style="top:300px">gas only, at today's robinhood chain price.<br>no subscription. no token. no fee to us.</div>`,
+ d: `<div class="z steps"><div class="st k1"><em>01</em><strong>seal</strong><span>commit a hash<br>link stays hidden</span></div>
+  <div class="st k2"><em>02</em><strong>announce</strong><span>wallet + secret<br>lock the plan</span></div>
+  <div class="st k3"><em>03</em><strong>execute</strong><span>funds move<br>only as planned</span></div></div>
+  <div class="z h">one key opens<br>nothing. <span class="g">two keys<br>open the vault.</span></div>
+  <div class="z sub" style="top:390px">a thief copying your announce tx<br>has no older seal. reverted.</div>`,
+ e: `<div class="z term" style="width:440px"><div class="p">twinlatch.cloud › wallet check › 0x3f2a…9c1e (example)</div>
+  <div>&gt; EIP-7702 delegation ... <span class="ok">none</span></div>
+  <div>&gt; pending vault plan .... <span class="ok">none</span></div>
+  <div>&gt; contract code ........ <span class="ok">none</span></div>
+  <div>&gt; status: <span class="ok">CLEAN</span></div></div>
+  <div class="z h">is your wallet<br>already <span class="g">swept?</span></div>
+  <div class="z sub" style="top:300px">sweeper bots now hide behind EIP-7702<br>delegations. paste any address,<br>get the answer from the chain. free.</div>`
+};
+document.getElementById("body").innerHTML = C[id];
+const A = { a:[[-.75,.18,.26,0],[-.45,-.25,.18,1.7],[-1.1,.35,.1,3.1]], b:[[-.35,.2,.24,0],[-.7,-.2,.16,1.7],[-.05,-.32,.09,3.1]], c:[[-.6,-.3,.22,0],[-.25,.3,.16,1.7],[-1,.3,.1,3.1]], d:[[-.2,.0,.25,0],[-.55,.32,.14,1.7],[-1.05,-.3,.1,3.1]], e:[[-.7,.3,.24,0],[-.35,-.28,.16,1.7],[-1.1,-.2,.09,3.1]] };
+window.__T_MODE = true; window.__T = 5.1 + id.charCodeAt(0)%7; window.__M = [-.3, .05];
+const c = document.getElementById("c");
+blobs(c, { anchors: A[id] });
+await document.fonts.ready; c.__draw(); window.ready = true;
+</script>
