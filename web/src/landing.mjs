@@ -355,7 +355,74 @@ function cost(gas) {
   calc();
 }
 
-// Token strip: only when the admin has published a CA. Every number comes from /api/token-info (the chain).
+// Tiny prices need significant digits, not 2 decimals: 0.000006247 -> "$0.000006247".
+const usdPrice = (x) => (x == null ? "—" : "$" + (x >= 1 ? x.toLocaleString("en-US", { maximumFractionDigits: 4 }) : Number(x.toPrecision(4)).toFixed(Math.min(12, Math.max(2, 3 - Math.floor(Math.log10(x)))))));
+const usdShort = (x) => (x == null ? "—" : "$" + (x >= 1e6 ? (x / 1e6).toFixed(2) + "M" : x >= 1e4 ? (x / 1e3).toFixed(1) + "K" : Math.round(x).toLocaleString("en-US")));
+
+// Market half of the token strip: price, 24h change, stats and an area chart you can scrub. All from
+// /api/token-info's `market` (GeckoTerminal, fetched by the server once a minute); missing numbers stay "—".
+function tokenMarket(t, n) {
+  const m = t.market;
+  const price = m?.priceUsd ?? t.priceUsd ?? null;
+  $("#tb-price").textContent = usdPrice(price);
+  const chg = m?.change24hPct;
+  const c = $("#tb-chg");
+  c.textContent = chg == null ? "24h —" : `${chg >= 0 ? "+" : ""}${n(chg, 1)}% 24h`;
+  c.className = "tb-chg" + (chg == null ? "" : chg >= 0 ? " up" : " down");
+  const link = $("#tb-chart-link");
+  if (m?.url) { link.href = m.url; link.hidden = false; } else link.hidden = true;
+  // market cap from the chain's own supply, so burns lower it; fall back to the API's FDV
+  const mc = price != null && t.totalSupplyUnits != null ? price * t.totalSupplyUnits : m?.fdvUsd ?? null;
+  setText($("#tb-mc"), usdShort(mc));
+  setText($("#tb-liq"), usdShort(m?.liquidityUsd ?? null));
+  setText($("#tb-vol"), usdShort(m?.volume24hUsd ?? null));
+  setText($("#tb-bs"), m?.buys24h == null ? "—" : `${n(m.buys24h)} / ${n(m.sells24h)}`);
+  tokenChart(m);
+}
+
+function tokenChart(m) {
+  const fig = $("#tb-chart"), svg = $("#tb-svg"), tip = $("#tb-tip");
+  const pts = (m?.candles || []).map((x) => [x[0], x[4]]);
+  if (pts.length < 2) { fig.hidden = true; return; }
+  const W = 1000, H = 160, top = 10, bot = 14;
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+  const span = hi - lo || hi * 0.1 || 1;
+  const t0 = pts[0][0], t1 = pts.at(-1)[0];
+  const X = (t) => ((t - t0) / (t1 - t0 || 1)) * W;
+  const Y = (v) => top + ((hi - v) / span) * (H - top - bot);
+  const up = pts.at(-1)[1] >= pts[0][1];
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  svg.innerHTML = `<defs><linearGradient id="tb-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${up ? "#5fd39a" : "#ff5f6d"}" stop-opacity=".35"/><stop offset="1" stop-color="${up ? "#5fd39a" : "#ff5f6d"}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${W},${H}L0,${H}Z" fill="url(#tb-g)"/>
+    <path class="tb-line" d="${line}" fill="none" stroke="${up ? "#5fd39a" : "#ff5f6d"}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <line id="tb-cross" x1="0" x2="0" y1="0" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" visibility="hidden"/>
+    <circle id="tb-dot" r="5" fill="${up ? "#5fd39a" : "#ff5f6d"}" cx="${X(t1)}" cy="${Y(pts.at(-1)[1])}"/>`;
+  const hrs = Math.max(1, Math.round((t1 - t0) / 3600));
+  const age = m.fetchedAt ? Math.max(0, Math.round((Date.now() - m.fetchedAt) / 1000)) : null;
+  $("#tb-cap").textContent = `5-minute closes · last ${t1 - t0 < 3600 ? Math.round((t1 - t0) / 60) + " min" : hrs + " h"} · ${m.source || ""}${age != null ? ` · updated ${age < 90 ? age + "s" : Math.round(age / 60) + " min"} ago` : ""}${m.stale ? " (stale)" : ""}`;
+  if (fig.hidden) { fig.classList.add("anim"); setTimeout(() => fig.classList.remove("anim"), 1600); }
+  fig.hidden = false;
+  const cross = $("#tb-cross"), dot = $("#tb-dot");
+  const show = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const t = t0 + ((clientX - r.left) / r.width) * (t1 - t0);
+    let best = pts[0];
+    for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    const x = X(best[0]);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x); dot.setAttribute("cy", Y(best[1]));
+    tip.textContent = `${usdPrice(best[1])} · ${new Date(best[0] * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    tip.hidden = false;
+    const half = tip.offsetWidth / 2, px = (x / W) * r.width;
+    tip.style.left = `${Math.min(r.width - half, Math.max(half, px))}px`;
+  };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; dot.setAttribute("cx", X(t1)); dot.setAttribute("cy", Y(pts.at(-1)[1])); };
+  svg.onpointermove = (e) => show(e.clientX);
+  svg.onpointerdown = (e) => show(e.clientX);
+  svg.onpointerleave = hide;
+}
+
+// Token strip: shown once a CA is set (TOKEN_CA on the server, or published from the admin panel).
 async function tokenBar() {
   let t;
   try { t = await api("/api/token-info"); } catch { return; }
@@ -371,9 +438,11 @@ async function tokenBar() {
     catch { toast("Copy failed: select and copy by hand"); return; }
     setTimeout(() => { c.textContent = "copy"; $("#tb-ca").classList.remove("done"); }, 1400);
   };
-  setText($("#tb-burned"), t.burnedUnits != null ? `${n(t.burnedUnits)}${t.burnedPct != null ? ` · ${n(t.burnedPct, 2)}%` : ""}` : "—");
+  tokenMarket(t, n);
+  const big = (x) => (x == null ? "—" : x >= 1e9 ? (x / 1e9).toFixed(2) + "B" : x >= 1e6 ? (x / 1e6).toFixed(2) + "M" : x >= 1e4 ? (x / 1e3).toFixed(1) + "K" : n(x));
+  setText($("#tb-burned"), t.burnedUnits != null ? `${big(t.burnedUnits)}${t.burnedPct != null ? ` · ${n(t.burnedPct, 2)}%` : ""}` : "—");
   setText($("#tb-bb"), t.buyback?.count ? `${n(t.buyback.eth, 4)} ETH = ${money(t.buyback.usd)}` : "none yet");
-  setText($("#tb-supply"), n(t.totalSupplyUnits));
+  setText($("#tb-supply"), big(t.totalSupplyUnits));
   $("#tb-moves").innerHTML = (t.moves || []).slice(0, 3).map((m) => `<li><span class="k ${m.kind === "buyback" ? "buyback" : "burn"}">${m.kind === "buyback" ? "buyback &amp; burn" : "burn"}</span>
     <span>${esc(n(m.burnedUnits))} ${esc(t.symbol ? "$" + t.symbol : "")}${m.kind === "buyback" ? ` · ${esc(n(m.eth, 4))} ETH = ${esc(money(m.usd))}` : ""}</span>
     <span class="tb-when">${esc(ago(m.ts))}</span>${m.explorerBurn ? `<a href="${esc(m.explorerBurn)}" target="_blank" rel="noopener">tx ↗</a>` : ""}</li>`).join("");

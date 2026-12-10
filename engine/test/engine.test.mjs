@@ -138,7 +138,7 @@ const post = (p, body, headers) => new Promise((res) => { const r = http.request
 
 test("link previews get absolute URLs; unknown pages get the 404 page", async () => {
   const home = await fetchPage("/");
-  assert.match(home.body, /<meta property="og:image" content="https:\/\/twinlatch\.example\/assets\/og\.png">/);
+  assert.match(home.body, /<meta property="og:image" content="https:\/\/twinlatch\.example\/assets\/og\.png\?v=3">/);
   assert.doesNotMatch(home.body, /%SITE_URL%/);
   const nf = await fetchPage("/nope", { accept: "text/html" });
   assert.equal(nf.status, 404);

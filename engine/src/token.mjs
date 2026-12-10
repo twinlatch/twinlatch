@@ -4,6 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { recoverMessageAddress } from "viem";
 import { meta } from "./db.mjs";
 import { NATIVE } from "./assets.mjs";
+import { makeMarket } from "./market.mjs";
 
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const HASH = /^0x[0-9a-fA-F]{64}$/;
@@ -51,12 +52,12 @@ export function boughtFromReceipt(rc, token, buyer) {
   return amount;
 }
 
-export function makeToken({ db, config, rpc, assets, log = () => {} }) {
+export function makeToken({ db, config, rpc, assets, log = () => {}, market = config.offline ? async () => null : makeMarket({ log }).market }) {
   migrateToken(db);
   const admin = config.adminAddress || null;
   const call = (m, p) => Promise.race([rpc.call(m, p), new Promise((_, no) => setTimeout(() => no(new Error("rpc timeout")), 8000))]);
   const pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
-  const ca = () => meta.get(db, "tokenCa") || null;
+  const ca = () => meta.get(db, "tokenCa") || config.tokenCa || null;
 
   // ---- admin auth: a one-time nonce, signed by the admin wallet, bound to the exact action + payload
   const nonces = new Map();
@@ -92,7 +93,9 @@ export function makeToken({ db, config, rpc, assets, log = () => {} }) {
     if (!c) return { ca: null };
     if (infoCache && infoCache.ca === c && Date.now() - infoCache.t < 15_000) return infoCache.v;
     const m = await assets.ensure(c);
-    const [supply, dead, zero] = await Promise.all([erc20(c, "0x18160ddd"), erc20(c, "0x70a08231", DEAD), erc20(c, "0x70a08231", NATIVE)]);
+    const pool = c === config.tokenCa ? config.tokenPool : null;
+    const [supply, dead, zero, mk] = await Promise.all([erc20(c, "0x18160ddd"), erc20(c, "0x70a08231", DEAD), erc20(c, "0x70a08231", NATIVE),
+      market(c, pool).catch(() => null)]);
     const rows = db.prepare("SELECT * FROM token_moves WHERE token = ? ORDER BY ts DESC, id DESC").all(c);
     // burns through burn() shrink totalSupply and leave no balance behind, so they are counted from the checked txs;
     // burns sent to 0x…dEaD or 0x0 are counted from those balances (which also include anyone else's burns)
@@ -112,7 +115,7 @@ export function makeToken({ db, config, rpc, assets, log = () => {} }) {
       burned: burned.toString(), burnedUnits: u(burned), burnedPct: minted ? Number((burned * 1_000_000n) / minted) / 10_000 : null,
       buyback: { count: bb.length, eth: bb.reduce((s, x) => s + (x.eth ?? 0), 0), usd: bb.some((x) => x.usd != null) ? bb.reduce((s, x) => s + (x.usd ?? 0), 0) : null,
         tokensUnits: bb.reduce((s, x) => s + (x.burnedUnits ?? 0), 0) },
-      moves, ethUsd, admin, explorer: config.explorer ? `${config.explorer}/token/${c}` : null,
+      market: mk, moves, ethUsd, admin, explorer: config.explorer ? `${config.explorer}/token/${c}` : null,
     };
     infoCache = { ca: c, t: Date.now(), v };
     return v;
