@@ -9,7 +9,7 @@ import { NATIVE } from "./assets.mjs";
 const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const KINDS = new Set(["Deposited", "Announced", "Executed", "CommitmentSet", "Parked", "Claimed"]);
 // Only these top-level paths are served from WEB_DIR; build tooling and node_modules never are.
-const PUBLIC = /^\/(index\.html|404\.html|robots\.txt|\.well-known\/security\.txt|favicon\.ico|app\/(index\.html)?|dist\/[\w.-]+|css\/[\w.-]+|assets\/[\w./-]+)?$/;
+const PUBLIC = /^\/(index\.html|404\.html|robots\.txt|\.well-known\/security\.txt|favicon\.ico|app\/(index\.html)?|admin\/(index\.html)?|dist\/[\w.-]+|css\/[\w.-]+|assets\/[\w./-]+)?$/;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".json": "application/json",
   ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
@@ -26,7 +26,7 @@ export function units(amount, decimals) {
 const r = (x, p = 6) => (x == null || !Number.isFinite(x) ? null : Number(x.toPrecision(p)));
 
 export function makeApi(ctx) {
-  const { db, config, indexer, assets, bus, log = () => {} } = ctx;
+  const { db, config, indexer, assets, bus, token, log = () => {} } = ctx;
   const q = (sql) => db.prepare(sql);
   const assetRow = (a) => assets.get(a) || { address: a, symbol: null, decimals: null, logo: null, usd: null };
 
@@ -316,6 +316,38 @@ export function makeApi(ctx) {
       res.writeHead(r2.status, { "content-type": "application/json" }); return res.end(await r2.text());
     }
     if (path === "/app") { res.writeHead(301, { location: "/app/", ...SEC }); return res.end(); }
+    if (path === "/admin") { res.writeHead(301, { location: "/admin/", ...SEC }); return res.end(); }
+    // admin: POST, same-origin JSON only; every action carries a fresh one-time nonce signed by the admin wallet
+    if (path.startsWith("/api/admin/") && req.method === "POST" && token) {
+      const origin = req.headers.origin, site = (() => { try { return new URL(config.siteUrl).origin; } catch { return null; } })();
+      if (!origin || !(origin === site || origin === `http://${req.headers.host}` || origin === `https://${req.headers.host}`)) return send(req, res, 403, { error: "same origin only" });
+      if (!isJson()) return send(req, res, 415, { error: "JSON only" });
+      if (limited(ip, "admin", 30)) return send(req, res, 429, { error: "slow down" }, { "retry-after": "60" });
+      const chunks = []; let size = 0;
+      for await (const c of req) { size += c.length; if (size > 16_384) return send(req, res, 413, { error: "too large" }); chunks.push(c); }
+      let b;
+      try { b = JSON.parse(Buffer.concat(chunks).toString()); } catch { return send(req, res, 400, { error: "bad json" }); }
+      const ACTIONS = { setCa: (p) => token.setCa(p.ca), clearCa: () => token.clearCa(), record: (p) => token.record(p), remove: (p) => token.remove(p.id) };
+      try {
+        if (path === "/api/admin/prepare") {
+          if (!ACTIONS[b?.action]) return send(req, res, 400, { error: "unknown action" });
+          const n = token.nonce();
+          return send(req, res, 200, { nonce: n, message: token.message(b.action, b.payload ?? {}, n) });
+        }
+        if (path === "/api/admin/action") {
+          if (!ACTIONS[b?.action]) return send(req, res, 400, { error: "unknown action" });
+          const bad = await token.verify(b.action, b.payload ?? {}, b.nonce, String(b.signature || ""));
+          if (bad) return send(req, res, 401, { error: bad });
+          const o = await ACTIONS[b.action](b.payload ?? {});
+          return send(req, res, o.error ? 400 : 200, o);
+        }
+      } catch (e) {
+        if (e?.busy) return send(req, res, 503, { error: "busy, try again in a moment" });
+        log(`admin ${path}: ${e.stack || e.message}`);
+        return send(req, res, 502, { error: "chain not reachable right now" });
+      }
+      return send(req, res, 404, { error: "not found" });
+    }
     if (req.method !== "GET" && req.method !== "HEAD") return send(req, res, 405, { error: "method not allowed" }, { allow: "GET, HEAD" });
     if (path.startsWith("/api/")) {
       if (limited(ip)) return send(req, res, 429, { error: "slow down" }, { "retry-after": "30" });
@@ -327,8 +359,19 @@ export function makeApi(ctx) {
           return send(req, res, ok ? 200 : 503, { ok, vault: config.vault, head: s.head, synced: s.synced, lag, error: !!s.lastError, lastTickAt: s.lastTickAt });
         }
         if (path === "/api/config") return send(req, res, 200, { chainId: config.chainId, chainName: config.chainId === 4663 ? "Robinhood Chain" : `Test chain ${config.chainId}`, vault: config.vault, rpcUrl: config.publicRpcUrl,
-          explorer: config.explorer, devFaucet: !!(config.devRpcProxy && config.chainId !== 4663), announceTtl: 86400, startBlock: config.startBlock || null, deployTx: meta.get(db, "deployTx") });
+          explorer: config.explorer, admin: token?.admin ?? null, devFaucet: !!(config.devRpcProxy && config.chainId !== 4663), announceTtl: 86400, startBlock: config.startBlock || null, deployTx: meta.get(db, "deployTx") });
         if (path === "/api/stats") return send(req, res, 200, stats());
+        if (path === "/api/token-info") {
+          if (!token) return send(req, res, 200, { ca: null });
+          try { return send(req, res, 200, await token.info()); } catch (e) { if (e?.busy) throw e; return send(req, res, 503, { error: "chain not reachable right now" }); }
+        }
+        if (path === "/api/admin/check-buy" || path === "/api/admin/check-burn") {
+          if (!token) return send(req, res, 404, { error: "not found" });
+          if (limited(ip, "admincheck", 30)) return send(req, res, 429, { error: "slow down" }, { "retry-after": "60" });
+          const h = String(u.searchParams.get("tx") || "");
+          const o = path.endsWith("buy") ? await token.checkBuy(h) : await token.checkBurn(h);
+          return send(req, res, o.error ? 400 : 200, o);
+        }
         if (path === "/api/gas") {
           if (!gasCache || Date.now() - gasCache.t > 30_000) {
             const wei = await Promise.race([ctx.rpc.call("eth_gasPrice"), new Promise((r) => setTimeout(() => r(null), 4000))]).catch(() => null);

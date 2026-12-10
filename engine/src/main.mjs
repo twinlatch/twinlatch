@@ -5,6 +5,7 @@ import { makeRpc } from "./rpc.mjs";
 import { makeIndexer } from "./indexer.mjs";
 import { makeAssets } from "./assets.mjs";
 import { makeApi } from "./api.mjs";
+import { makeToken } from "./token.mjs";
 
 const log = (m) => console.log(`${new Date().toISOString()} ${m}`);
 const db = openDb(config.dbPath);
@@ -29,7 +30,8 @@ setInterval(() => {
   for (const { asset } of db.prepare("SELECT DISTINCT b.asset FROM balances b LEFT JOIN assets a ON a.address = b.asset WHERE b.asset != ? AND a.decimals IS NULL").all("0x0000000000000000000000000000000000000000")) assets.ensure(asset).catch(() => {});
 }, 300_000).unref();
 bus.on("event", (ev) => { if (ev.args?.asset && ev.args.asset !== "0x0000000000000000000000000000000000000000") assets.ensure(ev.args.asset).catch(() => {}); });
-const api = makeApi({ db, config, indexer, assets, bus, rpc: apiRpc, log });
+const token = makeToken({ db, config, rpc: apiRpc, assets, log });
+const api = makeApi({ db, config, indexer, assets, bus, rpc: apiRpc, token, log });
 
 api.server.listen(config.port, config.host, () => log(`api on http://${config.host}:${config.port} vault=${config.vault ?? "(not set)"} rpc=${(() => { try { return new URL(config.rpcUrl).host; } catch { return "(invalid)"; } })()}`));
 async function refresh() {

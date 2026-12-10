@@ -27,6 +27,7 @@ export const config = {
   rpcGlobalGapMs: int(env.RPC_GLOBAL_GAP_MS, 260),
   trustProxy: env.TRUST_PROXY === "1",
   siteUrl: env.SITE_URL || "",
+  adminAddress: addr(env.ADMIN_ADDRESS), // the only wallet that may publish the token CA and list burns/buybacks
   devToken: /^0x[0-9a-fA-F]{40}$/.test(env.DEV_TOKEN || "") ? env.DEV_TOKEN.toLowerCase() : null, // local test token (never on mainnet)
   devRpcProxy: env.DEV_RPC_PROXY === "1", // never on mainnet (also checked at use)
   offline: env.OFFLINE === "1", // tests: no outside calls (prices/registry)

@@ -75,3 +75,28 @@ contract Rejecter {
 contract GasBurner {
     receive() external payable { while (true) {} }
 }
+
+/// Test-only token that behaves like a launched token: Transfer events, burn(), and a payable buy()
+/// standing in for a DEX swap paid in ETH (1 wei buys 1000 base units).
+contract TestBurnToken {
+    string public name = "Test Burn";
+    string public symbol = "tBURN";
+    uint8 public decimals = 18;
+    uint256 public totalSupply;
+    mapping(address => uint256) public balanceOf;
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    function mint(address to, uint256 amt) external { totalSupply += amt; balanceOf[to] += amt; emit Transfer(address(0), to, amt); }
+    function transfer(address to, uint256 amt) external returns (bool) {
+        require(balanceOf[msg.sender] >= amt, "bal");
+        balanceOf[msg.sender] -= amt; balanceOf[to] += amt; emit Transfer(msg.sender, to, amt); return true;
+    }
+    function burn(uint256 amt) external {
+        require(balanceOf[msg.sender] >= amt, "bal");
+        balanceOf[msg.sender] -= amt; totalSupply -= amt; emit Transfer(msg.sender, address(0), amt);
+    }
+    function buy() external payable {
+        uint256 amt = msg.value * 1000;
+        totalSupply += amt; balanceOf[address(this)] += amt; emit Transfer(address(0), address(this), amt);
+        balanceOf[address(this)] -= amt; balanceOf[msg.sender] += amt; emit Transfer(address(this), msg.sender, amt);
+    }
+}

@@ -19,7 +19,7 @@
 <link rel="canonical" href="%SITE_URL%/">
 <link rel="icon" href="/assets/brand/twinlatch-favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=43">
+<link rel="stylesheet" href="/css/site.css?v=44">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -86,6 +86,19 @@
   <a class="fact" href="https://www.npmjs.com/package/twinlatch" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m7 10 3 2-3 2M12.5 15h4"/></svg><span><b>npx twinlatch</b><small>cli on npm · no website needed</small></span></a>
   <a class="fact" href="https://robinhoodchain.blockscout.com/address/0xa03589c19bcdff1c222f53aa31a2564fea5f1083" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span><b>No admin key</b><small>robinhood chain · 4663</small></span></a>
 </div>
+
+<section class="tokenbar" id="tokenbar" aria-label="Token" hidden>
+  <div class="tb-main">
+    <span class="tb-sym" id="tb-sym">token</span>
+    <button class="tb-ca" id="tb-ca" type="button" title="Copy contract address"><span class="mono" id="tb-ca-t">—</span><span class="tb-copy">copy</span></button>
+  </div>
+  <dl class="tb-stats">
+    <div><dt>Burned</dt><dd id="tb-burned">—</dd></div>
+    <div><dt>Bought back</dt><dd id="tb-bb">—</dd></div>
+    <div><dt>Supply</dt><dd id="tb-supply">—</dd></div>
+  </dl>
+  <ul class="tb-moves" id="tb-moves"></ul>
+</section>
 
 <div class="tape" aria-hidden="true"><div class="track" id="tape"></div></div>
 
@@ -308,6 +321,6 @@ nonce += 1 ; C = C_next ; transfer</span></span>
   <p class="disclaimer">No token, no yield, no promises. Stock tokens are not available to US persons. Fonts: Jost, JetBrains Mono (SIL OFL).</p>
 </footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script type="module" src="/dist/landing.js?v=24"></script>
+<script type="module" src="/dist/landing.js?v=25"></script>
 </body>
 </html>

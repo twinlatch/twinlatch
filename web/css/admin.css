@@ -1,0 +1,43 @@
+/* Admin panel: reuses app.css; only what the admin forms add. */
+.admin .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin .chip.max { font-weight: 700; letter-spacing: .08em; min-width: 76px; }
+.admin .chip.max:not(:disabled):hover { background: var(--red); color: #fff; border-color: var(--red); }
+.admin .chip:disabled { opacity: .4; cursor: not-allowed; }
+.admin .eq { display: inline-flex; align-items: center; min-height: 50px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r); font: 600 20px/1 var(--mono); color: #5fd39a; white-space: nowrap; transition: color .2s; }
+.admin .eq.empty { color: var(--ink-3); }
+.admin .ca-now { display: grid; gap: 6px; margin-bottom: 16px; }
+.admin .ca-now .sym { font: 600 28px/1.1 var(--body); }
+.admin .ca-now .mono { word-break: break-all; font-size: 14px; }
+.admin .bb-out:empty { display: none; }
+.admin .bb-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; animation: bbIn .25s ease-out; }
+.admin .bb-out > div { background: var(--field); padding: 12px 14px; display: grid; gap: 4px; }
+.admin .bb-out small { font: 400 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.admin .bb-out b { font: 600 20px/1.2 var(--mono); }
+.admin .bb-out b.usd { color: #5fd39a; }
+.admin .bb-out .err { grid-column: 1 / -1; color: var(--red); }
+@keyframes bbIn { from { opacity: 0; transform: translateY(4px); } }
+.admin .list-head { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+.admin .add-row { display: flex; gap: 8px; width: min(640px, 100%); }
+.admin .add-row input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); background: var(--field); border-radius: var(--r); min-width: 0; }
+.admin .moves { border: 1px solid var(--line-2); }
+.admin .moves > p { padding: 20px; }
+.admin .mv { display: grid; grid-template-columns: 110px 1fr 1fr 1fr auto; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line-2); }
+.admin .mv:first-child { border-top: 0; }
+.admin .mv .k { font: 600 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); text-align: center; }
+.admin .mv .k.buyback { color: #5fd39a; border-color: color-mix(in srgb, #5fd39a 40%, transparent); }
+.admin .mv .k.burn { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+.admin .mv a { color: inherit; }
+.admin .mv .x { min-height: 36px; }
+@media (max-width: 760px) {
+  .admin .mv { grid-template-columns: 1fr 1fr; }
+  .admin .mv .x { grid-column: 1 / -1; }
+  .admin .add-row { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .admin .bb-out { animation: none; } }
+.admin .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .admin .spin { animation-duration: 2s; } }
+.admin .acct h1 { font-size: clamp(36px, 4.4vw, 64px); line-height: 1; margin-bottom: 14px; }
+.admin .acct-meter dd { white-space: normal; overflow-wrap: anywhere; }
+.admin .acct-meter dd small { display: block; margin-top: 4px; font: 500 14px/1.2 var(--mono); color: var(--ink-3); }
+.admin .acct-meter dd small.usd { color: #5fd39a; }

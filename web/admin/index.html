@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinlatch · Admin</title>
+<meta name="description" content="Twinlatch admin.">
+<meta name="theme-color" content="#050507">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/brand/twinlatch-favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css?v=44">
+<link rel="stylesheet" href="/css/app.css?v=17">
+<link rel="stylesheet" href="/css/admin.css?v=2">
+</head>
+<body class="app admin">
+<div class="ribbon" role="status">
+  <div class="left">
+    <span class="dot" id="rb-dot"></span>
+    <span id="rb-chain">Robinhood Chain</span>
+    <span>admin</span>
+  </div>
+  <a href="/" class="hide-s">← back to the site</a>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Twinlatch home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hda" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc06b"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient><linearGradient id="hdb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e8ff"/><stop offset=".45" stop-color="#4f72ff"/><stop offset="1" stop-color="#a65bff"/></linearGradient><filter id="hdg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter><clipPath id="hdc"><rect x="26" y="8" width="12" height="20"/></clipPath></defs><rect width="64" height="64" rx="16" fill="#06060a" stroke="rgba(255,255,255,.12)"/><g filter="url(#hdg)" opacity=".75"><ellipse cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#hda)" stroke-width="4.5"/><ellipse cx="39.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#hdb)" stroke-width="4.5"/></g><g class="lk-a"><ellipse cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#hda)" stroke-width="4.5"/></g><g class="lk-b"><ellipse cx="39.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#hdb)" stroke-width="4.5"/><path d="M33 22.5 A12.5 15 0 0 1 39 17.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g><g class="lk-a"><ellipse cx="24.5" cy="32" rx="12.5" ry="15" fill="none" stroke="url(#hda)" stroke-width="4.5" clip-path="url(#hdc)"/><path d="M17 22.5 A12.5 15 0 0 1 24 17.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></g></svg>
+    twinlatch
+  </a>
+  <div class="who" id="who"></div>
+  <div class="socials">
+    <a class="soc" href="https://github.com/twinlatch/twinlatch" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="GitHub · twinlatch/twinlatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span class="soc-t">GitHub</span></a>
+    <a class="soc" href="https://x.com/twinlatchvault" target="_blank" rel="noopener" aria-label="Twinlatch on X (@twinlatchvault)" title="X · @twinlatchvault"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg><span class="soc-t">@twinlatchvault</span></a>
+  </div>
+  <button class="btn small red" id="connect"><span>Connect<span class="hide-xs"> wallet</span></span></button>
+</header>
+
+<main class="wrap app-main">
+  <div class="notice" id="notice" hidden></div>
+
+  <section class="acct" aria-labelledby="adm-h">
+    <div class="acct-head">
+      <p class="kicker">Admin panel</p>
+      <h1 id="adm-h"><span id="adm-state">Connect the admin wallet</span><span class="r">.</span></h1>
+      <p class="hint">Every action is signed by the admin wallet set on the server (<span class="mono" id="adm-addr">—</span>). Signing a message costs no gas. Burns are real transactions from your wallet.</p>
+    </div>
+    <dl class="meter acct-meter">
+      <div><dt>Token</dt><dd id="s-token">—</dd></div>
+      <div><dt>Total supply</dt><dd id="s-supply">—</dd></div>
+      <div><dt>Burned</dt><dd id="s-burned">—</dd></div>
+      <div><dt>Bought back</dt><dd id="s-bb">—</dd></div>
+    </dl>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Admin actions"><span class="tab-ink" aria-hidden="true"></span>
+    <button role="tab" id="t-ca" aria-controls="p-ca" aria-selected="true">Post CA</button>
+    <button role="tab" id="t-burn" aria-controls="p-burn" aria-selected="false">Burn supply</button>
+    <button role="tab" id="t-bb" aria-controls="p-bb" aria-selected="false">Buyback &amp; burn</button>
+    <button role="tab" id="t-list" aria-controls="p-list" aria-selected="false">Listed</button>
+  </div>
+
+  <!-- CA -->
+  <section class="panel" id="p-ca" role="tabpanel" aria-labelledby="t-ca">
+    <div class="grid2">
+      <form id="ca-form" class="form" novalidate>
+        <div class="field">
+          <label for="ca-in">Token contract address</label>
+          <input id="ca-in" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false">
+          <p class="hint" id="ca-hint">Paste the CA. It is checked on Robinhood Chain before anything is published.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="ca-check">Check</button>
+          <button type="submit" class="btn red" id="ca-go" disabled>Publish CA</button>
+        </div>
+      </form>
+      <aside class="explain">
+        <h2>On the site now</h2>
+        <div id="ca-now" class="ca-now"><p class="hint">No CA published. The token strip on the site stays hidden.</p></div>
+        <button type="button" class="btn ghost small" id="ca-clear" hidden>Remove CA from the site</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BURN -->
+  <section class="panel" id="p-burn" role="tabpanel" aria-labelledby="t-burn" hidden>
+    <div class="grid2">
+      <form id="burn-form" class="form" novalidate>
+        <div class="field">
+          <label for="burn-amt">Amount to burn</label>
+          <div class="amt-row"><input id="burn-amt" inputmode="decimal" placeholder="0.0" autocomplete="off"><button type="button" class="chip max" id="burn-max">MAX</button></div>
+          <p class="hint" id="burn-bal">Wallet balance —</p>
+          <p class="hint" id="burn-usd">≈ —</p>
+        </div>
+        <p class="hint" id="burn-how">Method: —</p>
+        <button type="submit" class="btn red wide" id="burn-go" disabled>Burn</button>
+      </form>
+      <aside class="explain">
+        <h2>What happens</h2>
+        <ol class="steps-ui">
+          <li>Your wallet sends the burn. If the token has <span class="mono">burn()</span>, supply shrinks; otherwise tokens go to <span class="mono">0x…dEaD</span>.</li>
+          <li>The engine reads that transaction from the chain and lists it on the site.</li>
+          <li>You sign one message (no gas) to list it.</li>
+        </ol>
+        <p class="hint">Burns are final. There is no undo on chain.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BUYBACK -->
+  <section class="panel" id="p-bb" role="tabpanel" aria-labelledby="t-bb" hidden>
+    <div class="grid2">
+      <form id="bb-form" class="form" novalidate>
+        <div class="field">
+          <label for="bb-eth">Planning: ETH to spend</label>
+          <div class="amt-row"><input id="bb-eth" inputmode="decimal" placeholder="0.0" autocomplete="off"><span class="eq" id="bb-eth-usd">= $—</span></div>
+          <p class="hint">Live ETH price from the site's price source. Buy on any DEX from the admin wallet, then paste that transaction below.</p>
+        </div>
+        <div class="field">
+          <label for="bb-tx">1 · Buy transaction hash</label>
+          <div class="amt-row"><input id="bb-tx" class="mono" placeholder="0x… (64 hex)" autocomplete="off" spellcheck="false"><button type="button" class="chip" id="bb-check">Check</button></div>
+          <div class="bb-out" id="bb-out" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="bb-amt">2 · Burn the bought tokens</label>
+          <div class="amt-row"><input id="bb-amt" inputmode="decimal" placeholder="0.0" autocomplete="off" disabled><button type="button" class="chip max" id="bb-max" disabled>MAX</button></div>
+          <p class="hint" id="bb-amt-hint">Check a buy first. MAX = everything that buy received (capped at your balance).</p>
+        </div>
+        <button type="submit" class="btn red wide" id="bb-go" disabled>Burn &amp; list buyback</button>
+      </form>
+      <aside class="explain">
+        <h2>Shown on the site</h2>
+        <p>Each buyback shows the ETH paid, its dollar value at the time you list it, the tokens burned, and links to both transactions.</p>
+        <p class="hint">Only buys paid in ETH from the admin wallet can be listed: those are the ones the chain can prove.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section class="panel" id="p-list" role="tabpanel" aria-labelledby="t-list" hidden>
+    <div class="list-head">
+      <form id="add-form" class="add-row" novalidate>
+        <input id="add-tx" class="mono" placeholder="List an earlier burn: paste its tx hash" autocomplete="off" spellcheck="false" aria-label="Burn transaction hash">
+        <button type="submit" class="btn ghost small">List burn</button>
+      </form>
+    </div>
+    <div class="moves" id="moves"><p class="hint">Nothing listed yet.</p></div>
+  </section>
+</main>
+
+<dialog id="wallet-dlg" class="dlg" aria-labelledby="wallet-h">
+  <h2 id="wallet-h">Pick a wallet</h2>
+  <p>More than one wallet is installed. Use the admin wallet.</p>
+  <div id="wallet-list" class="wallet-list"></div>
+  <form method="dialog" class="dlg-row"><button class="btn ghost">Cancel</button></form>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/dist/admin.js?v=2"></script>
+</body>
+</html>

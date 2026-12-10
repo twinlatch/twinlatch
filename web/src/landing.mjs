@@ -355,6 +355,31 @@ function cost(gas) {
   calc();
 }
 
+// Token strip: only when the admin has published a CA. Every number comes from /api/token-info (the chain).
+async function tokenBar() {
+  let t;
+  try { t = await api("/api/token-info"); } catch { return; }
+  const bar = $("#tokenbar");
+  if (!t?.ca) { bar.hidden = true; return; }
+  const n = (x, d = 0) => (x == null ? "—" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d }));
+  const money = (x) => (x == null ? "$—" : "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  $("#tb-sym").textContent = t.symbol ? `$${t.symbol}` : "token";
+  $("#tb-ca-t").textContent = t.ca;
+  $("#tb-ca").onclick = async () => {
+    const c = $("#tb-ca .tb-copy");
+    try { await navigator.clipboard.writeText(t.ca); c.textContent = "copied ✓"; $("#tb-ca").classList.add("done"); }
+    catch { toast("Copy failed: select and copy by hand"); return; }
+    setTimeout(() => { c.textContent = "copy"; $("#tb-ca").classList.remove("done"); }, 1400);
+  };
+  setText($("#tb-burned"), t.burnedUnits != null ? `${n(t.burnedUnits)}${t.burnedPct != null ? ` · ${n(t.burnedPct, 2)}%` : ""}` : "—");
+  setText($("#tb-bb"), t.buyback?.count ? `${n(t.buyback.eth, 4)} ETH = ${money(t.buyback.usd)}` : "none yet");
+  setText($("#tb-supply"), n(t.totalSupplyUnits));
+  $("#tb-moves").innerHTML = (t.moves || []).slice(0, 3).map((m) => `<li><span class="k ${m.kind === "buyback" ? "buyback" : "burn"}">${m.kind === "buyback" ? "buyback &amp; burn" : "burn"}</span>
+    <span>${esc(n(m.burnedUnits))} ${esc(t.symbol ? "$" + t.symbol : "")}${m.kind === "buyback" ? ` · ${esc(n(m.eth, 4))} ETH = ${esc(money(m.usd))}` : ""}</span>
+    <span class="tb-when">${esc(ago(m.ts))}</span>${m.explorerBurn ? `<a href="${esc(m.explorerBurn)}" target="_blank" rel="noopener">tx ↗</a>` : ""}</li>`).join("");
+  bar.hidden = false;
+}
+
 async function main() {
   menu(); typeFx(); reveals(); copyButtons(); fx(); texture();
   blobs($("#blobs"), { layout: "hero" });
@@ -376,5 +401,6 @@ async function main() {
   const health = async () => { try { const hh = await api("/api/health"); setText($("#rb-block"), hh.head ? hh.head.toLocaleString("en-US") : "—"); $("#rb-dot").classList.toggle("off", !hh.ok); } catch { $("#rb-dot").classList.add("off"); } };
   health(); setInterval(health, 15000);
   setInterval(stats, 30000);
+  tokenBar(); setInterval(tokenBar, 30000);
 }
 main();
