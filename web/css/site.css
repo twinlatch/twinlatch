@@ -567,3 +567,8 @@ label.tick { text-transform: none; letter-spacing: normal; font-family: inherit;
 }
 @media (prefers-reduced-motion: reduce) { .tb-chart.anim svg { animation: none; } }
 }
+
+/* bigger touch targets for inline links (footer, feed tx, receipts) without changing the text layout */
+footer.end a, .meta a, .tb-moves a, #rb-vault a { display: inline-block; padding-block: 6px; margin-block: -6px; }
+.meta a { padding-inline: 4px; margin-inline: -4px; }
+@media (pointer: coarse) { footer.end a { padding-block: 11px; margin-block: -11px; } }

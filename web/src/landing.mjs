@@ -55,7 +55,11 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 function menu() {
   const b = $("#menu-btn"), nav = $("#nav");
   b.addEventListener("click", () => { const o = nav.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); });
-  nav.addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); b.setAttribute("aria-expanded", "false"); } });
+  const close = () => { if (!nav.classList.contains("open")) return; nav.classList.remove("open"); b.setAttribute("aria-expanded", "false"); };
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+  // Esc closes the menu and gives focus back; so does a tap anywhere outside it
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { close(); b.focus(); } });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#nav, #menu-btn")) close(); });
   // current section in nav
   const links = $$("nav.main a");
   const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) links.forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === "#" + x.target.id))); }), { rootMargin: "-45% 0px -50% 0px" });
